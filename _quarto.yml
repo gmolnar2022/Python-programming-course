@@ -3,6 +3,7 @@ project:
   output-dir: docs
   execute-dir: project
   resources: 
+    - warmup/assets/**
     - assets/**
     - exercises/assets/**
     - quizzes/assets/**
@@ -47,7 +48,9 @@ project:
     - lessons/10-oop.qmd
     - exercises/10-class-exercises.qmd
     - quizzes/midterm02.qmd
-    # - lessons/11-complex-problem.qmd
+    - warmup/11-warmup.qmd
+    - lessons/11-complex-problem.qmd
+    - exercises/11-class-exercises.qmd
     # - lessons/12-review.qmd
     # - assessments/index.qmd
     # - assessments/midterm-1.qmd
@@ -151,10 +154,14 @@ website:
             text: "Class exercises"
           - href: quizzes/midterm02.qmd
             text: "Quiz02: Official test"
-      # - section: "Week 11"
-      #   contents:
-      #     - href: lessons/11-complex-problem.qmd
-      #       text: "Theory: Solving a Complex Problem"
+      - section: "Week 11"
+        contents:
+          - href: lessons/11-complex-problem.qmd
+            text: "Theory: Solving a Complex Problem"
+          - href: exercises/11-class-exercises.qmd
+            text: "Class exercises"
+          - href: warmup/11-warmup.qmd
+            text: "Warm-up test"
       # - section: "Week 12"
       #   contents:
       #     - href: lessons/12-review.qmd

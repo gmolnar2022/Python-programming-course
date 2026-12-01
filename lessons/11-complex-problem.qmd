@@ -1,0 +1,195 @@
+---
+title: "Week 11 – Solving a Complex Problem in Python"
+toc: true
+toc-depth: 3
+number-sections: false
+---
+
+## Learning objectives
+
+By the end of this lesson, you should be able to:
+
+- split a text-processing problem into functions with testable results;
+- encrypt and decrypt a message with a Caesar shift;
+- recover a missing key by trying shifts or comparing letter frequencies;
+- use a regular expression to extract a field or select a complete record.
+
+::: {.callout-note}
+### Connection to previous weeks
+
+This case study combines the counting and maximum-selection algorithms with [functions](08-functions.qmd) and [text processing](09-complex-data-types-2.qmd). Run the Python examples in order in the same notebook. The last section uses Python’s standard `re` module.
+:::
+
+## 1. Encrypt a message
+
+A **Caesar cipher** replaces each letter with the letter a fixed number of positions ahead. The shift is the **key**. With key 3, `A` becomes `D`. What should happen to `Z`? Number the letters from 0 to 25. Moving three positions from 25 gives 28, and the remainder `28 % 26` is 2, the position of `C`.
+
+| Plaintext | Position | Shifted position | Ciphertext |
+|---|---:|---:|---|
+| A | 0 | 3 | D |
+| X | 23 | 0 | A |
+| Z | 25 | 2 | C |
+
+### From one letter to a whole message
+
+Our function shifts the 26 English letters, preserves case and copies spaces, punctuation and other characters as they are. `ord()` gives a character’s numeric code. Subtracting the code of the first letter gives a zero-based position. `chr()` converts the shifted code back to a character.
+
+```python
+def shift_letter(char, key):
+    if "A" <= char <= "Z":
+        first = ord("A")
+    elif "a" <= char <= "z":
+        first = ord("a")
+    else:
+        return char
+
+    position = ord(char) - first
+    return chr(first + (position + key) % 26)
+
+
+def shift_text(text, key):
+    result = ""
+    for char in text:
+        result += shift_letter(char, key)
+    return result
+
+
+message = "Meet at the zoo!"
+encoded = shift_text(message, 3)
+print(encoded)  # Phhw dw wkh crr!
+```
+
+## 2. Decrypt when the key is known
+
+Encryption adds the key. Decryption subtracts it. The same function handles both directions because taking the remainder also wraps a negative position around the alphabet. For example, moving three places back from `A` gives `X`.
+
+```python
+print(shift_text(encoded, -3))  # Meet at the zoo!
+
+assert shift_letter("A", -3) == "X"
+assert shift_text("Zz!", 1) == "Aa!"
+assert shift_text(shift_text(message, 7), -7) == message
+```
+
+The last check is a **round-trip test**. The first two checks also pin down the intended direction and the behavior at the ends of the alphabet.
+
+## 3. Recover an unknown key by trying every shift
+
+Suppose you receive `Phhw dw wkh crr!` without the key. There are 26 possible shifts, including 0, which leaves the message unchanged. A loop can produce every candidate. Read the results and look for a sentence that makes sense.
+
+```python
+for key in range(26):
+    candidate = shift_text(encoded, -key)
+    print(f"Key {key:2}: {candidate}")
+```
+
+The first four candidates are:
+
+```text
+Key  0: Phhw dw wkh crr!
+Key  1: Oggv cv vjg bqq!
+Key  2: Nffu bu uif app!
+Key  3: Meet at the zoo!
+```
+
+The loop generates candidates. Choosing among them requires evidence about the language or the expected message. With a one-letter message, several answers may be plausible.
+
+## 4. Use letter frequencies to propose a key
+
+A shift changes a letter’s identity but preserves its count. If the plaintext contains ten copies of `E`, a shift of 3 turns them into ten copies of `H`. This suggests a shortcut for a longer English message, where `E` is often the most frequent letter.
+
+### Count letters and select the most frequent
+
+```python
+def count_letters(text):
+    counts = {}
+    for char in text:
+        if "a" <= char <= "z" or "A" <= char <= "Z":
+            letter = char.upper()
+            counts[letter] = counts.get(letter, 0) + 1
+    return counts
+
+
+def most_frequent(counts):
+    best_letter = None
+    best_count = 0
+    for letter in counts:
+        if counts[letter] > best_count:
+            best_letter = letter
+            best_count = counts[letter]
+    return best_letter
+```
+
+When counts tie, this version keeps the first letter encountered. With no letters, it returns `None`.
+
+### Test a hypothesis against the message
+
+```python
+sample = "Vhh wkh juhhq wuhh."
+counts = count_letters(sample)
+common = most_frequent(counts)
+
+if common is not None:
+    guessed_key = (ord(common) - ord("E")) % 26
+    print(common, counts[common], guessed_key)  # H 7 3
+    print(shift_text(sample, -guessed_key))    # See the green tree.
+```
+
+::: {.callout-tip}
+### What if the guess looks wrong?
+
+In `Meet at the zoo!`, the letters E, T and O occur equally often. A short message can have a very different distribution from a long English text. For a second check, use the proposed key on several frequent letters. A Caesar shift must explain **all** of them with the same offset. If the decoded sentence is unclear, inspect the other shifts.
+:::
+
+## 5. Extract information with regular expressions
+
+The cipher examples examined one character at a time. A **regular expression** describes a pattern that Python can look for across a string. Consider two familiar questions about a tab-separated book catalogue. Which titles does it contain? Which complete records mention a particular author?
+
+| Pattern | Meaning | Example |
+|---|---|---|
+| Literal characters | Match the given text | `Book` |
+| Character class | Match one character from a set or range | `[A-Z]` |
+| Negated class | Match one character outside the set | `[^\t\n]` |
+| Repetition | `*` zero or more, `+` one or more, `?` zero or one | `books?` |
+| Dot | Match one character other than a newline by default | `b.t` |
+| Anchors | Start or end of a line with multiline matching | `^`, `$` |
+| Backslash sequences | Tab, whitespace, word boundary or literal dot | `\t`, `\s`, `\b`, `\.` |
+| Alternatives and groups | Choose between expressions or capture a match | `(Book\|Film)` |
+
+### Extract titles and match complete rows
+
+```python
+import re
+
+catalogue = (
+    "BookID\tBookTitle\tBookAuthor\tBookPrice\n"
+    "1\tIron Flame\tRebecca Yarros\t18.42\n"
+    "2\tThe Woman in Me\tBritney Spears\t20.93\n"
+    "3\tFourth Wing\tRebecca Yarros\t16.99"
+)
+
+title_pattern = re.compile(r"^[0-9]+\t([^\t\n]+)\t", re.MULTILINE)
+print(title_pattern.findall(catalogue))
+# ['Iron Flame', 'The Woman in Me', 'Fourth Wing']
+
+author_pattern = re.compile(r"^.*\tBritney Spears\t.*$", re.MULTILINE)
+for row in author_pattern.findall(catalogue):
+    print(row)
+# 2    The Woman in Me    Britney Spears    20.93
+```
+
+The raw string prefix `r` passes backslashes through to the pattern. In the first expression, `^[0-9]+` requires a numeric ID at the beginning of the line, so the header is skipped. The parentheses capture the title between two tabs. With a single capturing group, `findall()` returns its contents. The second pattern has no capturing group, so each match contains the whole row.
+
+## Check your understanding
+
+1. If the key is 4, what happens to the two letters in `Yz!`? How would you reverse the shift?
+2. A ciphertext contains mostly `K`. Assuming the most frequent plaintext letter was `E`, which key would you try first? What would you check next?
+3. In the title pattern, what would `findall()` return if you removed only the parentheses?
+
+::: {.callout-note collapse="true"}
+### Answers
+
+1. The result is `Cd!`. Applying a shift of −4 restores `Yz!`.
+2. Try key 6 because K is six positions after E. Decrypt the message and check whether several words make sense.
+3. Each match would include the numeric ID, the first tab, the title and the second tab. The parentheses select the part returned by `findall()`.
+:::
