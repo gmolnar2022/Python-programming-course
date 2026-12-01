@@ -1,0 +1,57 @@
+---
+title: "Final Test Practice (Not Graded)"
+toc: false
+page-layout: full
+execute:
+  enabled: false
+---
+
+```{=html}
+<style>
+#fp {max-width:980px;margin:auto}
+#fp [hidden]{display:none!important}
+#fp .fp-card{border:1px solid #aeb8c2;border-radius:8px;padding:1rem;margin:1rem 0;min-width:0}
+#fp label{display:block;margin:.4rem 0;cursor:pointer}
+#fp input[type=radio]{margin-right:.5rem}
+#fp pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:.6rem;border:1px solid #aeb8c2;border-radius:4px}
+#fp textarea{width:100%;min-height:14rem;font:14px/1.5 ui-monospace,Consolas,monospace;tab-size:4;padding:.6rem;box-sizing:border-box}
+#fp button{padding:.45rem .8rem;margin:.25rem .4rem .25rem 0}
+#fp .fp-bar{position:sticky;top:0;z-index:10;background:var(--bs-body-bg,#fff);padding:.6rem 0;border-bottom:1px solid #aeb8c2;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+#fp .fp-timer{font-size:1.2rem;font-weight:bold;font-variant-numeric:tabular-nums}
+#fp .fp-note{border-left:4px solid #527d9d;padding:.5rem 1rem;margin:1rem 0}
+#fp .fp-ok{color:var(--bs-success-text-emphasis,#216c39)}
+#fp .fp-bad{color:var(--bs-danger-text-emphasis,#a32d2d)}
+#fp fieldset{border:0;padding:0;min-width:0}
+#fp legend{font-weight:bold;font-size:1.1rem}
+</style>
+<div id="fp">
+<section id="fp-intro">
+<p><strong>15 multiple-choice questions · 4 programming tasks · 35 points · 60 minutes</strong></p>
+<div class="fp-note"><strong>Practice only — not graded.</strong> Work individually. The timer continues if you refresh or close the page. You can run each program on the supplied example while working. Answers, code and the deadline are stored in this browser when local storage is available. Your Neptun code is checked against the course roster. Starting creates an Azure session. Only Evaluate my work submits your answers and Python code to Azure for practice analytics and AI feedback. Automated Python checks run in your browser. This is not an official grade. Internet access is needed to load the Python runtime.</div>
+<p>Suggested timing: 15 minutes for Part A and 45 minutes for Part B. Select exactly one answer per question. Each question is worth 1 point, each coding task 5 points. Finish the attempt to see explanations and test-case results. Time expiry locks the answers; submit within two minutes after expiry.</p>
+<label>Neptun code <input id="fp-neptun" maxlength="6" autocomplete="off" spellcheck="false"></label>
+<p id="fp-start-message" role="status"></p>
+<button type="button" id="fp-start">Start practice test</button>
+</section>
+<section id="fp-work" hidden>
+<div class="fp-bar"><span>Neptun: <strong id="fp-student"></strong></span><span>Time remaining: <span class="fp-timer" id="fp-timer">60:00</span></span><span id="fp-progress"></span><button type="button" id="fp-finish">Evaluate my work</button></div>
+<p id="fp-status" role="status"></p>
+<fieldset id="fp-answer-fields">
+<h2>Part A — Python knowledge in practice (15 points)</h2>
+<p>Choose one answer per question. Interpret the code without running it.</p>
+<div id="fp-questions"></div>
+<h2>Part B — Programming (20 points)</h2>
+<div class="fp-note"><strong>Programming rules:</strong> Use explicit loops and conditions. No imports, classes, comprehensions/generators, lambda, map/filter/reduce, break/continue, conditional expressions, return to escape a loop, or algorithm shortcuts (sum, min, max, sorted, sort, count, index, find, any, all, reversed, enumerate, zip). Use the supplied inputs; no keyboard input. Ordinary list operations, len(), range(), string methods such as strip() and split(), and type conversions are allowed unless the task restricts them. The file is supplied automatically for each run. Each task runs separately in a fresh namespace.</div>
+<div id="fp-tasks"></div>
+</fieldset>
+<div id="fp-cloud" aria-live="polite"></div>
+<button type="button" id="fp-retry-cloud" hidden>Retry Azure save / feedback</button>
+<div id="fp-result" aria-live="polite"></div>
+<button type="button" id="fp-retry" hidden>Evaluate again</button>
+<button type="button" id="fp-download">Download my answers</button>
+<button type="button" id="fp-reset">Start a new attempt</button>
+</section>
+</div>
+<script src="assets/final-practice-data.js"></script>
+<script src="assets/final-practice-ui.js"></script>
+```
