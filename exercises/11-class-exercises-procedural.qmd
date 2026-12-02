@@ -1,0 +1,354 @@
+---
+title: "Class Exercises 11 – Procedural Programming"
+subtitle: "The same cipher case study using functions and notebook cells"
+toc: false
+page-layout: full
+---
+
+<style>
+
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#222;line-height:1.5}
+h1{margin-bottom:0}.sub{color:#666;margin-bottom:26px}.ex{border:1px solid #ddd;border-radius:9px;padding:18px 20px;margin:18px 0}.head{display:flex;justify-content:space-between;gap:15px;align-items:start}
+.status{font-size:.9rem;padding:5px 9px;background:#f4f4f4;border-radius:5px;white-space:nowrap}.controls button{padding:8px 13px;margin:8px 7px 8px 0;cursor:pointer}
+.workspace{display:none;border-top:1px solid #ddd;margin-top:14px;padding-top:14px}.workspace.active{display:block}
+textarea.code{width:100%;height:clamp(20rem,55vh,44rem);overflow:auto;resize:vertical;box-sizing:border-box;font:14px/1.5 Consolas,monospace;padding:12px;border:1px solid #aaa;border-radius:6px}
+textarea.stdin{width:100%;height:58px;box-sizing:border-box;font:14px Consolas,monospace;padding:8px}
+pre{background:#f6f6f6;border:1px solid #ddd;border-radius:6px;padding:10px;white-space:pre-wrap;min-height:34px}
+.checkpanel{border:1px solid #ddd;border-radius:6px;padding:10px;margin-top:8px}.ok{font-weight:600}.bad{font-weight:600}.small{font-size:.9rem;color:#666}
+.timer{font-variant-numeric:tabular-nums}.hint{background:#f6f6f6;padding:9px;border-radius:5px;margin-top:8px}
+.summary{background:#f7f7f7;padding:12px 15px;border-radius:7px;margin:18px 0}
+code{background:#f3f3f3;padding:1px 4px;border-radius:3px}
+
+.summary-grid{display:grid;grid-template-columns:1.5fr 1.4fr .9fr .55fr .65fr .55fr;margin-top:12px;border-top:1px solid #ddd;border-left:1px solid #ddd}.summary-grid>div{padding:8px;border-right:1px solid #ddd;border-bottom:1px solid #ddd}.summary-head{font-weight:700;background:#f5f5f5}@media(max-width:760px){.summary-grid{grid-template-columns:1fr 1fr}.summary-head{display:none}}
+
+
+
+
+
+/* Widen only the exercise content; keep Quarto's own page grid intact. */
+.ex,
+#summary {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.workspace,
+.workspace textarea,
+.workspace pre,
+.workspace .output {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+body {
+  overflow-x: clip;
+}
+
+
+
+.version-box{border:1px solid #d8dee4;border-radius:10px;padding:16px 18px;margin:0 0 18px;background:#f8f9fa}
+.version-box p{margin:.35rem 0 .65rem}.version-links{display:flex;flex-direction:column;gap:.45rem}.version-links a,.version-current{display:block}.version-current{color:#444}
+.student-id-box{border:1px solid #d8dee4;border-radius:10px;padding:16px 18px;margin:0 0 18px;background:#f8f9fa}
+.student-id-row{display:flex;gap:8px;align-items:center;margin:8px 0 4px}
+.student-id-row input{width:150px;padding:8px 10px;border:1px solid #bbb;border-radius:6px;text-transform:uppercase;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1rem}
+.expected-time{font-size:.9rem;color:#555;margin:.2rem 0 .8rem}
+button:disabled{opacity:.5;cursor:not-allowed}
+.live-input[hidden]{display:none}
+.live-input{display:flex;gap:8px;align-items:center;margin:8px 0 12px;flex-wrap:wrap}
+.live-input input{flex:1;min-width:160px;padding:8px;border:1px solid #aaa;border-radius:5px}
+</style>
+
+```{=html}
+<div class="version-box">
+  <strong>Exercise versions</strong>
+  <p class="small">The same exercise set is available in three versions.</p>
+  <div class="version-links">
+    <span class="version-current"><strong>Classroom Version</strong> — you are using this version</span>
+    <a href="https://colab.research.google.com/github/gmolnar2022/Python-programming-course/blob/main/exercises/11-class-exercises-procedural-colab.ipynb" target="_blank" rel="noopener"><strong>Google Colab Version</strong> — open the notebook, then choose File → Save a copy in Drive</a>
+    <a href="11-class-exercises-procedural-colab.ipynb" download>Download the Colab notebook to upload manually</a>
+    <a href="11-class-exercises-procedural-jupyter.ipynb" download><strong>Jupyter Version</strong> — download for Jupyter Notebook or JupyterLab</a>
+  </div>
+</div>
+
+
+<div class="summary"><strong>Procedural model</strong><p>Use constants and ordinary functions, passing keys, texts and dictionaries explicitly. No classes or main program. Compare with <a href="11-class-exercises.html">Class Exercises OOP</a>.</p><img src="../assets/week11-procedural-vs-oop.svg" alt="The same cipher problem using functions or classes" style="max-width:100%;height:auto"></div>
+<div class="summary"><strong>Programming rules</strong><p>Use explicit loops and conditions. Avoid comprehensions, generators, lambda, map/filter, break/continue and sorting or counting shortcuts. Use with open() for files. Only Exercise 3 needs an import (re). Do not define classes.</p><p>Suggested working time: 110 minutes, plus discussion. Run and Check each get fresh copies of c.csv, caesar_decrypted.txt, plaintext.txt and ciphertext.txt. Inspect a file with print(open(...).read()) or a context manager.</p></div>
+<div class="summary"><label><input type="checkbox" id="rules-accepted"> <strong>I understand and accept these programming rules.</strong></label></div>
+<div class="summary"><strong>Working model:</strong> only one exercise can be active at a time. Press <strong>Start/Continue</strong> to open its editor and start its active-time clock. Press <strong>Stop</strong> to pause and save it. Code and progress are stored in this browser.</div>
+<div id="list"></div>
+<section class="ex" id="evaluation-box">
+  <h2>Evaluate my work</h2>
+  <p>Run an indicative local evaluation of your procedural solutions. No data are uploaded to Azure.</p>
+  <p class="small"><strong>This evaluation is for feedback only and does not count toward your course grade.</strong></p>
+  <button id="evaluate-work" onclick="evaluateWork()">Evaluate my work</button>
+  <div id="evaluation-result"></div>
+</section>
+<div id="summary" style="display:none"></div>
+```
+
+```{=html}
+<script>
+const COURSE_CONFIG = {
+  requireNeptun: false,
+  showExpectedTime: true,
+  expectedTimeMinutes: 20,
+  enableAI: false,
+  enableAIScoring: false,
+  enableExport: false,
+  enableImport: false,
+  enableTracking: false,
+  enableSubmission: false
+};
+
+
+const EX=[{"id": "ex01", "title": "Exercise 1 \u2013 Shared constants and utility functions (25 minutes)", "steps": ["Define <code>ABC_LOWER<\/code> and <code>ABC_UPPER<\/code> as strings containing the English alphabet in order.", "Implement <code>shift_text(text, shift)<\/code>. Shift each English letter by the integer key, wrapping around using modulo 26. Preserve case, punctuation, spaces, digits and non-English letters. Return the resulting string. Negative and large keys are allowed.", "Implement <code>read_text(filename)<\/code>, returning all UTF-8 text, and <code>write_text(filename, text)<\/code>, writing UTF-8 text and returning None. Use a context manager for both."], "hint": "Find a letter\u2019s index in the appropriate alphabet, add the shift and take the remainder modulo 26. For files, use with open(..., encoding=\"utf-8\").", "starter": "ABC_LOWER = \"\"\nABC_UPPER = \"\"\n\ndef shift_text(text, shift):\n    pass\n\ndef read_text(filename):\n    pass\n\ndef write_text(filename, text):\n    pass\n", "demo": "print(\"Lowercase:\", ABC_LOWER)\nprint(\"Uppercase:\", ABC_UPPER)\nprint(\"Shift +3:\", shift_text(\"Az-z! 7\", 3))\nprint(\"Shift -1:\", shift_text(\"Aa\", -1))\nprint(\"Round trip:\", shift_text(shift_text(\"Hello!\", 5), -5))\nwrite_text(\"utility_sample.txt\", \"Hello!\\nSecond line: caf\u00e9\\n\")\nprint(\"File content:\", read_text(\"utility_sample.txt\"))\n", "probe": "assert ABC_LOWER == \"abcdefghijklmnopqrstuvwxyz\"\nassert ABC_UPPER == \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\"\nassert shift_text(\"Az-z! 7\", 3) == \"Dc-c! 7\"\nassert shift_text(\"Aa\", -1) == \"Zz\"\nassert shift_text(\"Zz \u00e9!\", 27) == \"Aa \u00e9!\"\nassert shift_text(\"\", 3) == \"\"\nassert read_text(\"plaintext.txt\") == _read(\"plaintext.txt\")\nassert write_text(\"utility_check.txt\", \"\u00e9\\nA\\n\") is None\nassert _read(\"utility_check.txt\") == \"\u00e9\\nA\\n\"\n", "need": ["shift_text", "read_text", "write_text"], "tests": [[[], null]], "task": "<ol><li>Define <code>ABC_LOWER<\/code> and <code>ABC_UPPER<\/code> as strings containing the English alphabet in order.<\/li><li>Implement <code>shift_text(text, shift)<\/code>. Shift each English letter by the integer key, wrapping around using modulo 26. Preserve case, punctuation, spaces, digits and non-English letters. Return the resulting string. Negative and large keys are allowed.<\/li><li>Implement <code>read_text(filename)<\/code>, returning all UTF-8 text, and <code>write_text(filename, text)<\/code>, writing UTF-8 text and returning None. Use a context manager for both.<\/li><\/ol>"}, {"id": "ex02", "title": "Exercise 2 \u2013 Caesar cipher with functions (35 minutes)", "steps": ["Implement <code>encrypt_text(text, shift)<\/code> and <code>decrypt_text(text, shift)<\/code> using your <code>shift_text<\/code> function. Return the transformed text.", "Implement <code>encrypt_file(filename, shift)<\/code> and <code>decrypt_file(filename, shift)<\/code>. Reuse the text and file helper functions. Write to <code>caesar_encrypted.txt<\/code> and <code>caesar_restored.txt<\/code> respectively; return None.", "Implement <code>crack(text)<\/code>: try keys 1 through 25, print the key and decrypted candidate, and ask <code>Is it OK (y/n)?<\/code> after each. Stop on y or when all 25 keys have been tried. Use a condition-controlled while loop; return None. In the browser put n, n, y on separate lines in Run inputs."], "hint": "Decryption uses the opposite shift. In crack(), include both the current key and the last answer in the while condition.", "starter": "def encrypt_text(text, shift):\n    pass\n\ndef decrypt_text(text, shift):\n    pass\n\ndef encrypt_file(filename, shift):\n    pass\n\ndef decrypt_file(filename, shift):\n    pass\n\ndef crack(text):\n    pass\n", "demo": "key = 3\ntext = \"Az-z! 7\"\nencrypted = encrypt_text(text, key)\nprint(\"Original:\", text)\nprint(\"Encrypted:\", encrypted)\nprint(\"Decrypted:\", decrypt_text(encrypted, key))\nprint(\"Negative shift:\", encrypt_text(\"Aa\", -1))\nencrypt_file(\"c.csv\", key)\nwith open(\"caesar_encrypted.txt\", encoding=\"utf-8\") as source:\n    print(\"Encrypted file (first 3 lines):\")\n    for i in range(3):\n        print(source.readline(), end=\"\")\ndecrypt_file(\"caesar_decrypted.txt\", key)\nprint(\"Restored file:\", read_text(\"caesar_restored.txt\"))\n# Answer n, n, y (one per prompt).\ncrack(\"Def!\")\nprint(\"Original key:\", key)\n", "probe": "assert encrypt_text(\"Az-z! 7\",3) == \"Dc-c! 7\"\nassert decrypt_text(\"Exw frqvlghu! L vdlg, hduqhvwob.\",3) == \"But consider! I said, earnestly.\"\nassert encrypt_text(\"Aa\",-1) == \"Zz\"\nassert encrypt_file(\"c.csv\",3) is None\nassert _read(\"caesar_encrypted.txt\") == _shift(_read(\"c.csv\"),3)\nassert decrypt_file(\"caesar_decrypted.txt\",3) is None\nassert _read(\"caesar_restored.txt\") == 'But consider! I said, earnestly.\\nMeet me at the zoo at 7.\\nBring the map, please.\\n'\nfor answers in ([\"n\",\"n\",\"y\"], [\"n\"]*25):\n    output, used, result = _trial(crack, \"Def!\", answers)\n    assert used == len(answers) and result is None\n    for k in range(1, used+1):\n        assert _shift(\"Def!\",-k) in output\n", "need": ["encrypt_text", "decrypt_text", "encrypt_file", "decrypt_file", "crack"], "tests": [[[], null]], "task": "<p><strong>Reuse Exercise 1.<\/strong> In the browser its solution is loaded automatically. In a notebook, run the earlier solution cell first.<\/p><ol><li>Implement <code>encrypt_text(text, shift)<\/code> and <code>decrypt_text(text, shift)<\/code> using your <code>shift_text<\/code> function. Return the transformed text.<\/li><li>Implement <code>encrypt_file(filename, shift)<\/code> and <code>decrypt_file(filename, shift)<\/code>. Reuse the text and file helper functions. Write to <code>caesar_encrypted.txt<\/code> and <code>caesar_restored.txt<\/code> respectively; return None.<\/li><li>Implement <code>crack(text)<\/code>: try keys 1 through 25, print the key and decrypted candidate, and ask <code>Is it OK (y/n)?<\/code> after each. Stop on y or when all 25 keys have been tried. Use a condition-controlled while loop; return None. In the browser put n, n, y on separate lines in Run inputs.<\/li><\/ol>"}, {"id": "ex03", "title": "Exercise 3 \u2013 Frequency analysis and decoding (50 minutes)", "steps": ["<b>Count and rank:<\/b> <code>sort_freq(text)<\/code> returns an uppercase-key dictionary of English letter counts, descending by frequency. Preserve first occurrence order for ties. Use explicit loops and stable ordering, not sorting shortcuts.", "<b>Pair by rank:<\/b> <code>mapletters(dict1, dict2, n=26)<\/code> maps keys from dict1 to keys from dict2 in insertion order, stopping at n or the shorter dictionary.", "<b>Choose a mapping:<\/b> <code>create_decode(plaintext, ciphertext, decode=None)<\/code> returns the rank-based mapping if decode is None; otherwise return a copy of the supplied mapping (including an empty dictionary). Do not use shared mutable global state.", "<b>Decode:<\/b> <code>try_to_decrypt(ciphertext, decode)<\/code> returns the decoded text, preserving case and copying unmapped characters. Mapping keys and values are uppercase English letters.", "<b>Refine:<\/b> <code>change_decode(decode, a, b)<\/code> changes the first value equal to uppercase a to uppercase b in place. If absent, leave the dictionary unchanged. Return None.", "<b>Search:<\/b> <code>advanced_search(pattern, text)<\/code> prints the list returned by <code>re.findall<\/code> and returns None. Only this exercise needs <code>import re<\/code>."], "hint": "Count letters in a dictionary, then bubble-sort a list of its keys by decreasing count. Swap only for a strictly larger right-hand count. Distinguish None from {}.", "starter": "import re\n\ndef sort_freq(text):\n    pass\n\ndef mapletters(dict1, dict2, n=26):\n    pass\n\ndef create_decode(plaintext, ciphertext, decode=None):\n    pass\n\ndef try_to_decrypt(ciphertext, decode):\n    pass\n\ndef change_decode(decode, a, b):\n    pass\n\ndef advanced_search(pattern, text):\n    pass\n", "demo": "plaintext = read_text(\"plaintext.txt\")\nciphertext = read_text(\"ciphertext.txt\")\nprint(\"Letter frequencies:\", sort_freq(\"b!aCBa\u00e91\"))\ncipher_freq = sort_freq(ciphertext)\nplain_freq = sort_freq(plaintext)\nprint(\"Ciphertext frequencies:\", cipher_freq)\nprint(\"Plaintext frequencies:\", plain_freq)\nprint(\"Full mapping:\", mapletters(cipher_freq, plain_freq))\nprint(\"First 2 pairs:\", mapletters(cipher_freq, plain_freq, 2))\ndecode = create_decode(plaintext, ciphertext)\nprint(\"Automatic mapping:\", decode)\ndecoded = try_to_decrypt(ciphertext, decode)\nprint(\"Decoded text:\", decoded)\nadvanced_search(r\"\\b[a-z]{4}\\b\", decoded)\nchange_decode(decode, \"E\", \"A\")\nprint(\"Changed mapping:\", decode)\nprint(\"After change:\", try_to_decrypt(ciphertext, decode))\ndecode = create_decode(plaintext, ciphertext)\nprint(\"Restored:\", try_to_decrypt(ciphertext, decode))\nmanual = create_decode(plaintext, ciphertext, {\"P\":\"M\", \"H\":\"E\"})\nprint(\"Partial mapping:\", manual)\nprint(\"Partial decoding:\", try_to_decrypt(ciphertext, manual))\nempty = create_decode(plaintext, ciphertext, {})\nprint(\"Empty mapping:\", try_to_decrypt(ciphertext, empty))\n", "probe": "assert sort_freq(\"b!aCBa\u00e91\") == {\"B\":2,\"A\":2,\"C\":1}\nassert list(sort_freq(\"cabbacaa\")) == [\"A\",\"C\",\"B\"]\nassert sort_freq(\"123!\u00e9\") == {}\nassert mapletters({\"X\":9,\"Y\":6},{\"M\":8,\"N\":4},1) == {\"X\":\"M\"}\nassert mapletters({\"X\":9,\"Y\":6},{\"M\":8}) == {\"X\":\"M\"}\nassert mapletters({\"X\":9},{\"M\":8},0) == {}\np = _read(\"plaintext.txt\")\nc = _read(\"ciphertext.txt\")\nd = {\"P\":\"M\",\"H\":\"E\"}\nmanual = create_decode(p,c,d)\nassert manual == d and manual is not d\nassert try_to_decrypt(c,manual).startswith(\"Mee\")\nassert change_decode(manual,\"e\",\"a\") is None\nassert manual == {\"P\":\"M\",\"H\":\"A\"} and d == {\"P\":\"M\",\"H\":\"E\"}\nchange_decode(manual,\"Z\",\"Q\")\nassert manual == {\"P\":\"M\",\"H\":\"A\"}\nassert try_to_decrypt(c,create_decode(p,c,{})) == c\nassert try_to_decrypt(c,create_decode(p,c)) == p\nwith _capture() as stream:\n    assert advanced_search(r\"\\b[A-Z][a-z]+\",\"Meet the Team\") is None\nassert \"['Meet', 'Team']\" in stream.getvalue()\n", "need": ["sort_freq", "mapletters", "create_decode", "try_to_decrypt", "change_decode", "advanced_search"], "tests": [[[], null]], "task": "<p><strong>Reuse Exercise 1.<\/strong> The plaintext and ciphertext are provided. The sample is paired so that the automatic mapping can be checked; real frequency analysis only suggests a mapping.<\/p><ol><li><b>Count and rank:<\/b> <code>sort_freq(text)<\/code> returns an uppercase-key dictionary of English letter counts, descending by frequency. Preserve first occurrence order for ties. Use explicit loops and stable ordering, not sorting shortcuts.<\/li><li><b>Pair by rank:<\/b> <code>mapletters(dict1, dict2, n=26)<\/code> maps keys from dict1 to keys from dict2 in insertion order, stopping at n or the shorter dictionary.<\/li><li><b>Choose a mapping:<\/b> <code>create_decode(plaintext, ciphertext, decode=None)<\/code> returns the rank-based mapping if decode is None; otherwise return a copy of the supplied mapping (including an empty dictionary). Do not use shared mutable global state.<\/li><li><b>Decode:<\/b> <code>try_to_decrypt(ciphertext, decode)<\/code> returns the decoded text, preserving case and copying unmapped characters. Mapping keys and values are uppercase English letters.<\/li><li><b>Refine:<\/b> <code>change_decode(decode, a, b)<\/code> changes the first value equal to uppercase a to uppercase b in place. If absent, leave the dictionary unchanged. Return None.<\/li><li><b>Search:<\/b> <code>advanced_search(pattern, text)<\/code> prints the list returned by <code>re.findall<\/code> and returns None. Only this exercise needs <code>import re<\/code>.<\/li><\/ol>"}];
+let active=null, lastTick=Date.now();
+
+function key(id){return "pycourse_week11_procedural_"+id}
+function state(id){return JSON.parse(localStorage.getItem(key(id))||'{"code":"","time":0,"runs":0,"checks":0,"hints":0,"completed":false,"started":false}')}
+function save(id,o){localStorage.setItem(key(id),JSON.stringify(o))}
+function fmt(s){s=Math.floor(s);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function renderSummary(){
+ let cells=EX.map(e=>{let s=state(e.id),status=s.completed?"✓ Completed":s.started?"In progress / paused":"Not started";return `<div>${e.title}</div><div>${status}</div><div>${fmt(s.time)}</div><div>${s.runs}</div><div>${s.checks}</div><div>${s.hints}</div>`}).join("");
+ let total=EX.reduce((a,e)=>a+state(e.id).time,0), done=EX.filter(e=>state(e.id).completed).length;
+ document.getElementById("summary").innerHTML=`<section class="ex"><h2>Week 11 procedural summary</h2><div><strong>Completed:</strong> ${done} / ${EX.length} &nbsp; · &nbsp; <strong>Total active time:</strong> ${fmt(total)}</div><div class="summary-grid"><div class="summary-head">Exercise</div><div class="summary-head">Status</div><div class="summary-head">Active time</div><div class="summary-head">Runs</div><div class="summary-head">Checks</div><div class="summary-head">Hints</div>${cells}</div></section>`;
+}
+
+function render(){
+ document.getElementById("list").innerHTML=EX.map(e=>{let s=state(e.id);return `<section class="ex" id="${e.id}">
+ <div class="head"><div><h2>${e.title}</h2><div>${e.task}</div></div><div class="status" id="${e.id}-status">${s.completed?"✓ Completed":s.started?"Paused":"Not started"} · <span class="timer">${fmt(s.time)}</span></div></div>
+ <div class="controls"><button id="${e.id}-start" onclick="startEx('${e.id}')">${s.started?"Continue exercise":"Start exercise"}</button></div>
+ <div class="workspace" id="${e.id}-ws">
+ <div class="small">Active time: <strong class="timer" id="${e.id}-time">${fmt(s.time)}</strong> · Runs: <span id="${e.id}-runs">${s.runs}</span> · Checks: <span id="${e.id}-checks">${s.checks}</span> · Hints: <span id="${e.id}-hints">${s.hints}</span></div>
+ <p><strong>Your Python code</strong></p><textarea wrap="off" aria-label="Python solution" class="code" id="${e.id}-code" spellcheck="false">${esc((s.code||e.starter))}</textarea>
+ <p><strong>Try it</strong> · Edit these example calls, then press Run.</p><textarea class="stdin" style="min-height:9rem;resize:vertical" id="${e.id}-demo" aria-label="Example calls" spellcheck="false">${esc(s.demo === e.previousDemo ? e.demo : (s.demo ?? e.demo))}</textarea>
+ <div class="controls"><button onclick="runEx('${e.id}')">▶ Run</button><button onclick="checkEx('${e.id}')">✓ Check my solution</button><button onclick="hintEx('${e.id}')">💡 Hint</button><button onclick="stopEx('${e.id}')">■ Stop</button></div>
+ <details><summary>Run inputs (one answer per line)</summary><textarea class="stdin" aria-label="Run inputs" id="${e.id}-answers">${e.id === "ex02" ? "n\nn\ny" : ""}</textarea></details><strong>Output</strong><pre id="${e.id}-out"></pre><div id="${e.id}-input" class="live-input" hidden></div><div class="checkpanel" id="${e.id}-panel">No check has been run yet.</div></div></section>`}).join("");
+ renderSummary();
+}
+function esc(x){return x.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+// Student Python always runs in a killable Web Worker, never on the UI thread.
+const WEEK11_RUN_TIMEOUT_MS=3000;
+const WEEK11_WORKER_URL=URL.createObjectURL(new Blob(["const RUNNER = \"import json, os, tempfile, traceback, contextlib, io, builtins\\njob = json.loads(_job_json)\\ndef rule_problems(code, task_id):\\n    import ast\\n    tree = ast.parse(code)\\n    errors = []\\n    for node in ast.walk(tree):\\n        if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp, ast.Lambda, ast.Break, ast.Continue)):\\n            errors.append(type(node).__name__)\\n        if isinstance(node, ast.ClassDef):\\n            errors.append(\\\"Classes are not allowed in this procedural exercise.\\\")\\n        if isinstance(node, (ast.Import, ast.ImportFrom)):\\n            if not (task_id == \\\"ex03\\\" and isinstance(node, ast.Import) and all(n.name == \\\"re\\\" for n in node.names)):\\n                errors.append(\\\"import\\\")\\n        if isinstance(node, ast.Call):\\n            name = getattr(node.func, \\\"id\\\", getattr(node.func, \\\"attr\\\", \\\"\\\"))\\n            if name in (\\\"sorted\\\", \\\"sort\\\", \\\"count\\\", \\\"sum\\\", \\\"min\\\", \\\"max\\\", \\\"map\\\", \\\"filter\\\"):\\n                errors.append(name)\\n    return list(dict.fromkeys(errors))\\n\\ndef perform(job):\\n    if job['type'] == 'structure':\\n        tree = __import__('ast').parse(job['code'])\\n        result = {n.name: True for n in tree.body if isinstance(n, __import__('ast').FunctionDef)}\\n        result['rule_problems'] = rule_problems(job['code'],job['exerciseId'])\\n        return result\\n    stream = io.StringIO()\\n    answers = iter(job['inputs'])\\n    original = os.getcwd()\\n    old_input = builtins.input\\n    try:\\n        def queued_input(prompt=\\\"\\\"):\\n            print(prompt, end=\\\"\\\")\\n            value = next(answers, None)\\n            if value is None:\\n                raise ValueError(\\\"Add one answer per line in Run inputs, then run again.\\\")\\n            print(value)\\n            return value\\n        with tempfile.TemporaryDirectory() as folder:\\n            os.chdir(folder)\\n            try:\\n                for name, content in job['fixtures'].items():\\n                    with open(name,'w',encoding='utf-8') as f:\\n                        f.write(content)\\n                env = {'__name__':'__main__' if job['interactive'] else 'week11_check'}\\n                builtins.input = queued_input\\n                with contextlib.redirect_stdout(stream):\\n                    exec(job['helpers'],env)\\n                    if job['base']:\\n                        env['__name__']='week11_base'\\n                        exec(job['base'],env)\\n                        env['__name__']='__main__' if job['interactive'] else 'week11_check'\\n                    exec(job['code'],env)\\n                return {'ok':True,'output':stream.getvalue()}\\n            finally:\\n                os.chdir(original)\\n    except Exception:\\n        return {'ok':False,'output':stream.getvalue(),'error':traceback.format_exc(limit=3)}\\n    finally:\\n        builtins.input = old_input\\njson.dumps(perform(job))\\n\";\nconst root = \"https://cdn.jsdelivr.net/pyodide/v0.29.0/full/\";\nimportScripts(root + \"pyodide.js\");\nconst runtime = loadPyodide({indexURL: root});\nself.onmessage = async ({data: job}) => {\n  try {\n    const py = await runtime;\n    self.postMessage({id:job.id,type:\"ready\"});\n    py.globals.set(\"_job_json\", JSON.stringify(job));\n    const result = JSON.parse(await py.runPythonAsync(RUNNER));\n    self.postMessage({id:job.id,type:\"done\",result});\n  } catch (err) {\n    self.postMessage({id:job.id,type:\"error\",error:String(err)});\n  }\n};"],{type:"application/javascript"}));
+const fixtures={"c.csv": "BookID;BookTitle;BookAuthor;BookPrice\n1;Iron Flame (The Empyrean, 2);Rebecca Yarros;18.42\n2;The Woman in Me;Britney Spears;20.93\n3;My Name Is Barbra;Barbra Streisand;31.5\n4;Friends, Lovers, and the Big Terrible Thing: A Memoir;Matthew Perry;23.99\n5;How to Catch a Turkey;Adam Wallace;5.65\n6;Fourth Wing (The Empyrean, 1);Rebecca Yarros;16.99\n7;Unwoke: How to Defeat Cultural Marxism in America;Unknown;27.43\n8;No Brainer (Diary of a Wimpy Kid Book 18);Jeff Kinney;8.55\n9;Killers of the Flower Moon: The Osage Murders and the Birth of the FBI;David Grann;9.86\n10;All the Light We Cannot See: A 11el;Anthony Doerr;11.98\n11;The Ballad of Songbirds and Snakes (A Hunger Games 11el) (The Hunger Games);Suzanne Collins;10.99\n12;Night (Night);Elie Wiesel;26.6\n13;Atomic Habits: An Easy & Proven Way to Build Good Habits & Break Bad Ones;James Clear;13.79\n14;Stocking Stuffer Mad Libs: World's Greatest Word Game;Leigh Olsen;2.79\n15;The 48 Laws of Power;Robert Greene;13.82\n16;The Great Disappearance: 31 Ways to be Rapture Ready;David Jeremiah;18.84\n17;Lessons in Chemistry: A 11el;Bonnie Garmus;15.37\n18;The Exchange: After The Firm (The Firm Series);John Grisham;18.96\n19;Taylor Swift: A Little Golden Book Biography; Wendy Loggia;4.78\n20;Don't Let the Pigeon Drive the Sleigh!;Mo Willems;11.99\n21;Turkey Trouble;Wendi Silvano;8.79\n22;The Body Keeps the Score: Brain, Mind, and Body in the Healing of Trauma;Bessel van der Kolk;9.68\n23;A Court of Thorns and Roses (A Court of Thorns and Roses, 1);Sarah J. Maas;8.89\n24;A Little Life;Hanya Yanagihara;11.83\n25;House of Flame and Shadow (Crescent City, 3);Sarah J. Maas;18.48\n26;World of Eric Carle, Around the Farm 30-Button Animal Sound Book - Great for First Words - PI Kids;Editors of Publications International;9.43\n27;Goodnight, Goodnight Construction Site (Board Book for Toddlers, Children's Board Book);Sherri Duskey Rinker;3.78\n28;The Leaf Thief: (The Perfect Fall Book for Children and Toddlers);Alice Hemming;10.39\n29;Murtagh: The World of Eragon (The Inheritance Cycle);Christopher Paolini;22.48\n30;Brown Bear, Brown Bear, What Do You See?;Bill Martin Jr.;4.94\n31;Balloons over Broadway: The True Story of the Puppeteer of Macy's Parade (Bank Street College of Education Flora Stieglitz St;Bill Martin Jr.;19.12\n32;The Four Agreements: A Practical Guide to Personal Freedom (A Toltec Wisdom Book);Melissa Sweet;7.74\n33;The Housemaid;Don Miguel Ruiz;11.8\n34;How to Know a Person: The Art of Seeing Others Deeply and Being Deeply Seen;Alice Walstead;19.89\n35;The Very Hungry Caterpillar;David Brooks;09.5\n36;How to Catch a Reindeer;Eric Carle;5.99\n37;Pookie's Thanksgiving (Little Pookie);Alice Walstead;6.99\n38;The Psychology of Money: Timeless lessons on wealth, greed, and happiness;Sandra Boynton;12.68\n39;The Seven Husbands of Evelyn Hugo: A 11el;Morgan Housel;9.49\n40;I Love You to the Moon and Back;Taylor Jenkins Reid;4.76\n41;Outlive: The Science and Art of Longevity;Peter Attia;16.99\n42;Hundred Years' War on Palestine;Rashid Khalidi;12.99\n43;Little Blue Truck's Christmas: A Christmas Holiday Book for Kids;Alice Schertle;02.11\n44;Goodnight Moon;Margaret Wise Brown;5.36\n45;I Am Thankful: A Thanksgiving Book for Kids;Sheri Wall;7.99\n46;How to Be the Love You Seek: Break Cycles, Find Peace, and Heal Your Relationships;Nicole LePera;20.11\n47;A Court of Thorns and Roses Paperback Box Set (5 books);Sarah J. Maas;48.77\n48;Where's Bluey?: A Search-and-Find Book; Penguin Young Readers Licenses (;6.93\n49;The Wonderful Things You Will Be;Emily Winfield Martin;04.9\n50;How to Catch a Dinosaur;Adam Wallace;4.66\n51;Hidden Potential: The Science of Achieving Greater Things;Adam M. Grant;21\n52;Resurrection Walk (Lincoln Lawyer);Michael Connelly;20.98\n53;The Christmas Fix;Lucy Score;9.49\n54;Flash Cards: Sight Words; Scholastic;2.88\n55;I Love You Like No Otter: A Funny and Sweet Animal Board Book for Babies and Toddlers this Christmas (Punderland);Rose Rossner;5.37\n56;Chicka Chicka Boom Boom (Board Book);Bill Martin Jr., John Archambault;4.32\n57;From Crook to Cook: Platinum Recipes from Tha Boss Dogg's Kitchen (Snoop Dogg Cookbook, Celebrity Cookbook with Soul Food Rec;Snoop Dogg;15.12\n58;The Shadow Work Journal: A Guide to Integrate and Transcend your Shadows;Keila Shaheen;17.28\n59;Interesting Facts For Curious Minds: 1572 Random But Mind-Blowing Facts About History, Science, Pop Culture And Everything In;Jordan Moore;12.89\n60;There Was an Old Lady Who Swallowed a Turkey!;Lucille Colandro;28.6\n61;Elon Musk;Walter Isaacson;20.99\n62;The Complete Cookbook for Young Chefs: 100+ Recipes that You'll Love to Cook and Eat;Americas Test Kitchen Kids;9.97\n63;Llama Llama Gives Thanks;Anna Dewdney;5.67\n64;Tom Lake: A Reese's Book Club Pick;Ann Patchett;15.33\n65;The Covenant of Water (Oprah's Book Club);Abraham Verghese;16.79\n66;Dirty Thirty (30) (Stephanie Plum);1et Eva11ich;20.98\n67;How to Catch an Elf;Adam Wallace;6.94\n68;School Zone - Multiplication 0-12 Flash Cards - Ages 8+, 3rd Grade, 4th Grade, Elementary Math, Multiplication Facts, Common ;School Zone Publishing;2.78\n69;Hello, Baby Animals: A Durable High-Contrast Black-and-White Board Book for Newborns and Babies (High-Contrast Books);duopress labs, Julissa Mora;4.73\n70;Haunting Adeline (Cat and Mouse Duet);H.D. Carlton;13.36\n71;Verity;Colleen Hoover;10.98\n72;A Court of Mist and Fury (A Court of Thorns and Roses, 2);Sarah J. Maas;12.79\n73;The Creative Act: A Way of Being;Rick Rubin;17.49\n74;My First Library : Boxset of 10 Board Books for Kids (My First Book of);Not available;16.74\n75;Forever Strong: A New, Science-Based Strategy for Aging Well;Gabrielle Lyon;20.63\n76;Where's Spot?;Eric Hill;4.97\n77;Demon Copperhead: A Pulitzer Prize Winner;Barbara Kingsolver;19.5\n78;Israel: A Simple Guide to the Most Misunderstood Country on Earth;Noa Tishby;15.59\n79;Remarkably Bright Creatures: A Read with Jenna Pick;Shelby Van Pelt;15.99\n80;Harry Potter Paperback Box Set (Books 1-7);J.K. Rowling;45.22\n81;Just Because;Matthew McCon8hey;12.69\n82;If Animals Kissed Good Night;Ann Whitford Paul;19.4\n83;Things We Never Got Over (Knockemout);Lucy Score;8.93\n84;Five Silly Turkeys;Salina Yoon;5.99\n85;Paint by Sticker Kids: Christmas: Create 10 Pictures One Sticker at a Time! Includes Glitter Stickers;Workman Publishing;06.6\n86;Love Comes First;Emily Giffin;17.99\n87;The Ballad of Songbirds and Snakes (A Hunger Games 11el) (The Hunger Games);Suzanne Collins;15.79\n88;A Court of Wings and Ruin (A Court of Thorns and Roses, 3);Sarah J. Maas;11.56\n89;The Shadow Work Journal 2nd Edition: a Guide to Integrate and Transcend Your Shadows: The Essential Guidebook for Shadow Work;Keila Shaheen;18.46\n90;Harry Potter and the Prisoner of Azkaban (Harry Potter, Book 3) (MinaLima Edition);J.K. Rowling;25.97\n91;Moo, Baa, La La La!;Sandra Boynton;3.69\n92;The Coworker;Freida McFadden;9.44\n93;Rich Dad Poor Dad: What the Rich Teach Their Kids About Money That the Poor and Middle Class Do Not!;Robert Kiyosaki;6.31\n94;Percy Jackson and the Olympians: The Chalice of the Gods (Percy Jackson & the Olympians);Rick Riordan;15.63\n95;Paw Patrol Phonics: 12 Books in 1;Jennifer Liberts;25.8\n96;First Little Readers Parent Pack: Guided Reading Level A: 25 Irresistible Books That Are Just the Right Level for Beginning R;Deborah Schecter;04.11\n97;Hatchet;Gary Paulsen;14.5\n98;The Wager: A Tale of Shipwreck, Mutiny and Murder;David Grann;15.3\n99;I'm Dead, Now What?: Important Information About My Belongings, Business Affairs, and Wishes;Peter Pauper Press;12.99\n100;The Wonky Donkey;Craig Smith;28.5\n", "caesar_decrypted.txt": "Exw frqvlghu! L vdlg, hduqhvwob.\nPhhw ph dw wkh crr dw 7.\nEulqj wkh pds, sohdvh.\n", "plaintext.txt": "Meet me here. The green tree is tall.\n", "ciphertext.txt": "Phhw ph khuh. Wkh juhhq wuhh lv wdoo.\n"};
+const helpers="import builtins, contextlib, io\ndef _read(path):\n    with open(path, encoding=\"utf-8\") as f:\n        return f.read()\n\ndef _shift(text, k):\n    result = \"\"\n    for ch in text:\n        base = 65 if \"A\" <= ch <= \"Z\" else 97 if \"a\" <= ch <= \"z\" else None\n        result += ch if base is None else chr(base + (ord(ch)-base+k)%26)\n    return result\n\n@contextlib.contextmanager\ndef _capture():\n    with contextlib.redirect_stdout(io.StringIO()) as stream:\n        yield stream\n\ndef _trial(fn, text, answers):\n    used = []\n    def answer(prompt=\"\"):\n        if len(used) == len(answers):\n            raise AssertionError(\"Asked for too many confirmations.\")\n        used.append(answers[len(used)])\n        return used[-1]\n    old = builtins.input\n    builtins.input = answer\n    try:\n        with _capture() as stream:\n            result = fn(text)\n    finally:\n        builtins.input = old\n    return stream.getvalue(), len(used), result\n";
+let pythonWorker=null,workerJobs=new Map(),workerSeq=0;
+function resetPythonWorker(reason="Execution timed out. Check your loop condition and variable updates."){
+ if(pythonWorker){pythonWorker.terminate();pythonWorker=null;}
+ for(const job of workerJobs.values()){clearTimeout(job.timer);job.reject(new Error(reason));}
+ workerJobs.clear();
+ for(const e of EX){const area=document.getElementById(e.id+'-input');if(area){area.hidden=true;area.replaceChildren();}}
+}
+function getPythonWorker(){
+ if(pythonWorker)return pythonWorker;
+ pythonWorker=new Worker(WEEK11_WORKER_URL);
+ pythonWorker.onerror=e=>{resetPythonWorker("Python worker error: "+(e.message||"Unable to load worker. Retry Run."));};
+ pythonWorker.onmessage=({data:m})=>{
+  const job=workerJobs.get(m.id);if(!job)return;
+  const stopTimer=()=>{clearTimeout(job.timer);job.timer=null;};
+  const startTimer=()=>{stopTimer();job.timer=setTimeout(()=>resetPythonWorker(),WEEK11_RUN_TIMEOUT_MS);};
+  if(m.type==='ready'){job.ready=true;startTimer();return;}
+  if(m.type==='output'){if(job.onOutput)job.onOutput(m.chunk);return;}
+  if(m.type==='prompt'){
+   stopTimer(); // Waiting for a human to type is not Python execution time.
+   requestLiveInput(job.exerciseId,m.prompt).then(value=>{
+    if(workerJobs.has(m.id)&&pythonWorker){startTimer();pythonWorker.postMessage({type:'input',id:m.id,value});}
+   });return;
+  }
+  if(m.type==='done'||m.type==='error'){
+   stopTimer();workerJobs.delete(m.id);
+   if(m.type==='done')job.resolve(m.result);else job.reject(new Error(m.error));
+  }
+ };
+ return pythonWorker;
+}
+function workerTask(type,code,inputs=[],interactive=false,onOutput=null,exerciseId=null){
+ return new Promise((resolve,reject)=>{
+  if(workerJobs.size){reject(new Error('Python is busy. Finish the current run or press Stop.'));return;}
+  let worker;try{worker=getPythonWorker();}catch(e){reject(e);return;}
+  const id=++workerSeq;
+  workerJobs.set(id,{resolve,reject,onOutput,exerciseId,timer:setTimeout(()=>resetPythonWorker('Python runtime did not load within 45 seconds.'),45000),ready:false});
+  const base = exerciseId !== "ex01" ? document.getElementById("ex01-code").value : "";
+  worker.postMessage({type,id,code,inputs,interactive,exerciseId,base,fixtures,helpers});
+ });
+}
+async function execute(code,inputs,interactive=false,onOutput=null,exerciseId=null){
+ return workerTask('execute',code,inputs,interactive,onOutput,exerciseId);
+}
+async function ensurePy(){getPythonWorker();}
+async function startEx(id){
+ if(workerJobs.size && active!==id) resetPythonWorker("Run cancelled when switching exercises.");
+ if(!document.getElementById("rules-accepted")?.checked){
+   alert("Please confirm that you understand and accept the programming rules before starting.");
+   return;
+ }
+
+ if(active&&active!==id) stopEx(active);
+ let s=state(id);
+ document.querySelectorAll(".workspace").forEach(x=>x.classList.remove("active"));
+ document.getElementById(id+"-ws").classList.add("active");
+ document.getElementById(id+"-code").value=s.code || EX.find(e=>e.id===id).starter;
+ if(!s.completed){
+   active=id; s.started=true; save(id,s); lastTick=Date.now();
+ } else {
+   active=null; // review does not add to completion time
+ }
+ await ensurePy(); updateStatus(id);
+}
+function persistCode(id){let s=state(id),el=document.getElementById(id+"-code");if(el)s.code=el.value;save(id,s)}
+function stopEx(id){if(workerJobs.size)resetPythonWorker("Run cancelled with Stop.");if(active===id){tick();persistCode(id);active=null} document.getElementById(id+"-ws").classList.remove("active");updateStatus(id)}
+function tick(){let now=Date.now();if(active&&!document.hidden){let s=state(active);s.time+=(now-lastTick)/1000;save(active,s);let el=document.getElementById(active+"-time");if(el)el.textContent=fmt(s.time)}lastTick=now;renderSummary()}
+setInterval(tick,1000);document.addEventListener("visibilitychange",()=>{tick();lastTick=Date.now()});
+window.addEventListener("beforeunload",()=>{tick();if(active)persistCode(active)});
+function updateStatus(id){
+ let s=state(id),el=document.getElementById(id+"-status"),btn=document.getElementById(id+"-start");
+ if(el)el.innerHTML=(s.completed?"✓ Completed":active===id?"In progress":s.started?"Paused":"Not started")+" · <span class='timer'>"+fmt(s.time)+"</span>";
+ if(btn)btn.textContent=s.completed?"Review solution":s.started?"Continue exercise":"Start exercise";
+ renderSummary();
+}
+function requestLiveInput(id,message){
+ return new Promise((resolve)=>{
+   const area=document.getElementById(id+"-input");
+   const field=document.createElement("input");field.type="text";field.autocomplete="off";
+   field.setAttribute("aria-label",message||"Python input");
+   const label=document.createElement("span");label.textContent=message||"Input:";
+   const button=document.createElement("button");button.type="button";button.textContent="Enter";
+   area.replaceChildren(label,field,button);area.hidden=false;
+   let done=false;
+   const finish=(value)=>{if(done)return;done=true;area.hidden=true;area.replaceChildren();resolve(value)};
+   button.addEventListener("click",()=>finish(field.value));
+   field.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();finish(field.value)}});
+   // Yield to the browser to paint the output before focusing the input.
+   requestAnimationFrame(()=>field.focus());
+ });
+}
+async function structure(code,id){return workerTask('structure',code,[],false,null,id);}
+function inputPrompts(code){
+ // Extract simple input("prompt") / input('prompt') calls in source order.
+ const rx=/input\s*\(\s*(?:(["'])(.*?)\1)?\s*\)/g;
+ let a=[],m; while((m=rx.exec(code))!==null)a.push(m[2]||"Enter a value:");
+ return a;
+}
+async function runEx(id){
+ let s=state(id),code=document.getElementById(id+"-code").value;
+ s.code=code;s.runs++;save(id,s);document.getElementById(id+"-runs").textContent=s.runs;
+ const output=document.getElementById(id+"-out");
+ output.textContent="";document.getElementById(id+"-file-download")?.remove();
+ try{
+ const r=await execute(code+"\n"+document.getElementById(id+"-demo").value,document.getElementById(id+"-answers").value.split(/\r?\n/),true,chunk=>{output.textContent+=chunk;output.scrollTop=output.scrollHeight},id);
+ output.textContent=r.ok?r.output:(r.output?r.output+"\n":"")+r.error;
+ document.getElementById(id+"-file-download")?.remove();
+
+
+ }catch(err){output.textContent+="\n"+String(err.message||err)}
+}
+function algorithmicCheck(id,st){return st.rule_problems||[];}
+async function assessExercise(id,updateUI=true){
+ let e=EX.find(x=>x.id===id),s=state(id),el=document.getElementById(id+"-code"),code=el?el.value:s.code;
+ if(el){s.code=code;save(id,s)}
+ let result={id,syntax:false,structure:false,rules:false,functional:false,passed:0,total:e.tests.length,problems:[],missing:[],runtime:null};
+ // Empty and print-only placeholders are not meaningful solutions.
+ const normalizedCode=(code||"").trim();
+ const trivialPrint=/^print\s*\(\s*(?:(?:["'][^"']*["'])|\s*)\s*\)\s*;?\s*$/s.test(normalizedCode);
+ if(!normalizedCode || normalizedCode === e.starter.trim() || trivialPrint){
+   result.syntax=!!normalizedCode;
+   result.structure=false; result.rules=false; result.functional=false; result.passed=0;
+   result.problems=[!normalizedCode ? "No solution has been entered yet." : "Complete the starter functions before checking."];
+   if(updateUI){const panel=document.getElementById(id+"-panel");if(panel)panel.innerHTML="<span class='bad'>✗ Not completed.</span><br>"+result.problems.map(esc).join("<br>");}
+   return result;
+ }
+
+ try{
+   await ensurePy(); let st=await structure(code,id); result.syntax=true;
+   result.missing=e.need.filter(n=>!st[n]); result.structure=result.missing.length===0;
+   result.problems=algorithmicCheck(id,st); result.rules=result.problems.length===0;
+   let rows=[],passed=0;
+   for(let t of e.tests){
+     let inputs=Array.isArray(t[0])?t[0]:[String(t[0])],r=await execute(code+"\n"+e.probe+"\nprint(\"__WEEK11_CHECK_OK__\")",inputs,false,null,id);
+     if(!r.ok){result.runtime=r.error;break}
+     let ok=r.ok && r.output.trimEnd().endsWith("__WEEK11_CHECK_OK__");if(ok)passed++;
+     rows.push({inputs,exp:t[1],got:r.output,ok})
+   }
+   result.passed=passed;result.rows=rows;
+   result.functional=e.match==="structure" ? true : (passed===e.tests.length);
+   result.completed=result.syntax&&result.structure&&result.rules&&result.functional&&!result.runtime;
+   if(updateUI){
+     let panel=document.getElementById(id+"-panel");
+     panel.innerHTML="<div class='ok'>✓ Syntax</div>"+
+       "<div class='"+(result.structure?"ok":"bad")+"'>"+(result.structure?"✓":"✗")+" Expected functions</div>"+
+       "<div class='"+(result.rules?"ok":"bad")+"'>"+(result.rules?"✓":"✗")+" Algorithmic structure</div>"+
+       (result.problems.length?result.problems.map(p=>"<div class='bad'>• "+esc(p)+"</div>").join(""):"")+
+       (result.runtime?"<div class='bad'>✗ Runtime: "+esc(result.runtime)+"</div>":
+        "<div class='"+(result.functional?"ok":"bad")+"'>"+(result.functional?"✓":"✗")+" "+(e.match==="structure"?"Functional behaviour checked by structure":"Functional tests: "+passed+" / "+e.tests.length)+"</div>")+
+       rows.map(r=>"<div class='"+(r.ok?"ok":"bad")+"'>"+(r.ok?"✓":"✗")+" input "+esc(r.inputs.join(", "))+" → "+(r.ok?"passed":"output did not meet the task requirements · got: "+esc(r.got||"(no output)"))+"</div>").join("");
+     if(result.completed){
+       tick();s=state(id);s.completed=true;s.code=code;save(id,s);
+       panel.innerHTML+="<div class='hint'><strong>✓ Exercise completed.</strong> Active time: "+fmt(s.time)+". The timer has stopped automatically.</div>";
+       if(active===id)active=null;updateStatus(id);
+     }
+   }
+ }catch(err){result.runtime=String(err);if(updateUI)document.getElementById(id+"-panel").innerHTML="<div class='bad'>✗ Checker error</div><div>"+esc(String(err))+"</div>"}
+ return result;
+}
+async function checkEx(id){
+ let s=state(id);s.checks++;save(id,s);document.getElementById(id+"-checks").textContent=s.checks;
+ await assessExercise(id,true);
+}
+
+async function evaluateWork(){
+ tick();
+ const snapshotCodes=Object.fromEntries(EX.map(e=>[e.id,document.getElementById(e.id+"-code")?.value ?? state(e.id).code ?? ""]));
+
+ const btn=document.getElementById("evaluate-work"),box=document.getElementById("evaluation-result");
+ btn.disabled=true;box.innerHTML="<p>Evaluating current solutions…</p>";
+ const results=[];
+ for(const e of EX){
+   const s=state(e.id);
+   if(!s.started && !s.code.trim()){results.push({id:e.id,attempted:false,completed:false});continue}
+   const r=await assessExercise(e.id,false);r.attempted=true;results.push(r);
+ }
+ const attempted=results.filter(r=>r.attempted), completed=results.filter(r=>r.completed);
+ const functional=attempted.filter(r=>r.functional).length, rules=attempted.filter(r=>r.rules&&r.structure).length;
+ let points=0;
+ for(const r of results){
+   if(!r.attempted)continue;
+   points += (r.functional?0.6:0)+(r.structure?0.2:0)+(r.rules?0.2:0);
+ }
+ const score=Math.round(100*points/EX.length);
+ const suggestions=[];
+ if(attempted.length<EX.length)suggestions.push("Continue with the exercises that have not been attempted yet.");
+ if(functional<attempted.length)suggestions.push("Review the task requirements for exercises whose functional tests do not pass.");
+ if(rules<attempted.length)suggestions.push("Review loop choice and structured control flow. Use return for function results, but not to escape loops. Lambda/map/filter belong only to explicitly requested tasks.");
+ if(results.some(r=>r.problems?.some(p=>p.includes("condition-controlled while"))))suggestions.push("For search-style tasks, use a while condition that stops the search as soon as the result is known.");
+ if(!suggestions.length)suggestions.push("Your current solutions satisfy the deterministic checks. Try explaining the loop condition and result of each algorithm.");
+ const no=(Number(localStorage.getItem("pycourse_week11_procedural_evaluation_no")||"0")+1);
+ localStorage.setItem("pycourse_week11_procedural_evaluation_no",String(no));
+
+ if(EX.some(e=>(document.getElementById(e.id+"-code")?.value ?? state(e.id).code ?? "")!==snapshotCodes[e.id])){box.textContent="Your code changed during evaluation. Run Evaluate my work again.";btn.disabled=false;return;}
+  box.innerHTML=`<div class="hint"><strong>Indicative local evaluation: ${score}%</strong><br>
+  ${completed.length} / ${EX.length} exercises currently completed successfully.<br>
+  Functional correctness: ${functional} / ${attempted.length} attempted.<br>
+  Programming and algorithmic rules: ${rules} / ${attempted.length} attempted.<br>
+  <strong>This evaluation is for feedback only and does not count toward your course grade.</strong>
+  <br><br><strong>Suggestions</strong><ul>${suggestions.map(x=>"<li>"+esc(x)+"</li>").join("")}</ul>
+  <span class="small">Evaluation #${no}. Solutions and evaluation counter stored locally; no Azure upload.</span></div>`;
+  renderSummary();document.getElementById("summary").style.display="block";
+ btn.disabled=false;
+}
+function hintEx(id){let s=state(id);s.hints++;save(id,s);document.getElementById(id+"-hints").textContent=s.hints;document.getElementById(id+"-panel").innerHTML+="<div class='hint'>"+esc(EX.find(e=>e.id===id).hint)+"</div>"}
+render();
+document.addEventListener("input",event=>{
+ const el=event.target;
+ if(el.matches("textarea[id$='-demo']")){
+   const id=el.id.slice(0,-5), saved=state(id);
+   saved.demo=el.value; save(id,saved);
+ }
+});
+document.addEventListener("input",e=>{if(e.target.matches("textarea.code")){const id=e.target.id.replace(/-code$/,"");let s=state(id);s.code=e.target.value;s.completed=false;save(id,s);updateStatus(id)}});
+document.addEventListener("keydown",e=>{if(e.target.matches("textarea.code")&&e.key==="Tab"){e.preventDefault();const el=e.target,a=el.selectionStart,b=el.selectionEnd;el.setRangeText("    ",a,b,"end");el.dispatchEvent(new Event("input",{bubbles:true}))}});
+document.getElementById("save-neptun")?.addEventListener("click",saveNeptun);
+document.getElementById("neptun-code")?.addEventListener("keydown",e=>{if(e.key==="Enter")saveNeptun()});
+document.getElementById("neptun-code")?.addEventListener("input",e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6)});
+
+</script>
+```

@@ -10,6 +10,7 @@ number-sections: false
 By the end of this lesson, you should be able to:
 
 - split a text-processing problem into functions with testable results;
+- compare procedural and object-oriented organization of the same algorithms;
 - encrypt and decrypt a message with a Caesar shift;
 - recover a missing key by trying shifts or comparing letter frequencies;
 - use a regular expression to extract a field or select a complete record.
@@ -19,6 +20,51 @@ By the end of this lesson, you should be able to:
 
 This case study combines the counting and maximum-selection algorithms with [functions](08-functions.qmd) and [text processing](09-complex-data-types-2.qmd). Run the Python examples in order in the same notebook. The last section uses Python’s standard `re` module.
 :::
+
+## 0. One problem, two programming approaches
+
+The same cipher case study can be implemented with ordinary functions (**procedural programming**) or with classes (**object-oriented programming, OOP**). The algorithms for shifting letters, reading files, counting frequencies and decoding text remain essentially the same. What changes is the way the program organizes data and operations.
+
+![The same cipher case study: data passed explicitly to functions versus state and methods grouped in objects.](../assets/week11-procedural-vs-oop.svg){fig-alt="Comparison of procedural functions and OOP classes for the cipher case study" width="100%"}
+
+| Aspect | Procedural | Object-oriented |
+|---|---|---|
+| Organizing unit | Function | Class and object |
+| Caesar key | Explicit `shift` argument | Instance attribute `self._shift` |
+| Letter mapping | Explicit `decode` dictionary | Instance attribute `self._decode`, exposed via a property |
+| Common behavior | Reusable helper functions | Shared base class and methods |
+| Changing the mapping | `change_decode(decode, a, b)` | `r.change_decode(a, b)` |
+| Notebook workflow | Define functions, then call them in later cells | Define classes, then create and use objects in later cells |
+
+### Compare the same operation
+
+The following illustrative notebook cells assume the corresponding functions or classes have already been defined in the relevant exercise notebook. They are not a complete implementation.
+
+**Procedural notebook cell:**
+
+```python
+shift = 3
+message = "Hello!"
+encrypted = encrypt_text(message, shift)
+print(encrypted)                     # Khoor!
+print(decrypt_text(encrypted, shift)) # Hello!
+```
+
+**OOP notebook cell:**
+
+```python
+cipher = Caesar(3)
+message = "Hello!"
+encrypted = cipher.encrypt_text(message)
+print(encrypted)                     # Khoor!
+print(cipher.decrypt_text(encrypted)) # Hello!
+```
+
+The procedural version passes the key each time. The OOP version stores the key in the `cipher` object. Both can reuse one shifting algorithm. In a notebook, there is no need to define a `main()` function: execute the definition cells first, then the example and test cells.
+
+For this small problem, explicit parameters make the data flow easy to follow. OOP can be useful when several independent cipher objects must maintain their own state. Neither approach automatically makes an algorithm more efficient or correct. In the supplied OOP exercise, `Riddle` uses class-level text attributes as specified; in larger applications independent instance data would usually be preferable.
+
+**Practice the two designs:** [Class Exercises OOP](../exercises/11-class-exercises.qmd) · [Class Exercises](../exercises/11-class-exercises-procedural.qmd).
 
 ## 1. Encrypt a message
 
@@ -140,6 +186,10 @@ if common is not None:
 
 In `Meet at the zoo!`, the letters E, T and O occur equally often. A short message can have a very different distribution from a long English text. For a second check, use the proposed key on several frequent letters. A Caesar shift must explain **all** of them with the same offset. If the decoded sentence is unclear, inspect the other shifts.
 :::
+
+### From a single key to a letter mapping
+
+For a general substitution cipher, different letters need not share one Caesar offset. The exercises extend counting by ranking the ciphertext and reference frequencies (stable order for ties), pairing letters at corresponding ranks, then applying and refining the resulting dictionary. This is a hypothesis, not a guarantee of correct decoding. The paired classroom sample allows a deterministic check. In the procedural notebook, the dictionary is passed to the decoding functions; in the OOP notebook it is stored on the object.
 
 ## 5. Extract information with regular expressions
 
