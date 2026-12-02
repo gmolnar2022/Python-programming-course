@@ -50,6 +50,7 @@ project:
     - warmup/11-warmup.qmd
     - lessons/11-complex-problem.qmd
     - exercises/11-class-exercises.qmd
+    - exercises/11-class-exercises-procedural.qmd
     - quizzes/final-test-practice.qmd
     # - lessons/12-review.qmd
     # - assessments/index.qmd
@@ -159,7 +160,9 @@ website:
           - href: lessons/11-complex-problem.qmd
             text: "Theory: Solving a Complex Problem"
           - href: exercises/11-class-exercises.qmd
-            text: "Class exercises"
+            text: "Class Exercises OOP"
+          - href: exercises/11-class-exercises-procedural.qmd
+            text: "Class Exercises"
           - href: warmup/11-warmup.qmd
             text: "Warm-up test"
           - href: quizzes/final-test-practice.qmd

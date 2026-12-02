@@ -472,7 +472,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../exercises/11-class-exercises.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Class exercises</span></a>
+ <span class="menu-text">Class Exercises OOP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../exercises/11-class-exercises-procedural.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Class Exercises</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -500,6 +506,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
   <li><a href="#learning-objectives" id="toc-learning-objectives" class="nav-link active" data-scroll-target="#learning-objectives">Learning objectives</a></li>
+  <li><a href="#one-problem-two-programming-approaches" id="toc-one-problem-two-programming-approaches" class="nav-link" data-scroll-target="#one-problem-two-programming-approaches">0. One problem, two programming approaches</a>
+  <ul class="collapse">
+  <li><a href="#compare-the-same-operation" id="toc-compare-the-same-operation" class="nav-link" data-scroll-target="#compare-the-same-operation">Compare the same operation</a></li>
+  </ul></li>
   <li><a href="#encrypt-a-message" id="toc-encrypt-a-message" class="nav-link" data-scroll-target="#encrypt-a-message">1. Encrypt a message</a>
   <ul class="collapse">
   <li><a href="#from-one-letter-to-a-whole-message" id="toc-from-one-letter-to-a-whole-message" class="nav-link" data-scroll-target="#from-one-letter-to-a-whole-message">From one letter to a whole message</a></li>
@@ -510,6 +520,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#count-letters-and-select-the-most-frequent" id="toc-count-letters-and-select-the-most-frequent" class="nav-link" data-scroll-target="#count-letters-and-select-the-most-frequent">Count letters and select the most frequent</a></li>
   <li><a href="#test-a-hypothesis-against-the-message" id="toc-test-a-hypothesis-against-the-message" class="nav-link" data-scroll-target="#test-a-hypothesis-against-the-message">Test a hypothesis against the message</a></li>
+  <li><a href="#from-a-single-key-to-a-letter-mapping" id="toc-from-a-single-key-to-a-letter-mapping" class="nav-link" data-scroll-target="#from-a-single-key-to-a-letter-mapping">From a single key to a letter mapping</a></li>
   </ul></li>
   <li><a href="#extract-information-with-regular-expressions" id="toc-extract-information-with-regular-expressions" class="nav-link" data-scroll-target="#extract-information-with-regular-expressions">5. Extract information with regular expressions</a>
   <ul class="collapse">
@@ -546,6 +557,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>By the end of this lesson, you should be able to:</p>
 <ul>
 <li>split a text-processing problem into functions with testable results;</li>
+<li>compare procedural and object-oriented organization of the same algorithms;</li>
 <li>encrypt and decrypt a message with a Caesar shift;</li>
 <li>recover a missing key by trying shifts or comparing letter frequencies;</li>
 <li>use a regular expression to extract a field or select a complete record.</li>
@@ -563,6 +575,81 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>This case study combines the counting and maximum-selection algorithms with <a href="../lessons/08-functions.html">functions</a> and <a href="../lessons/09-complex-data-types-2.html">text processing</a>. Run the Python examples in order in the same notebook. The last section uses Python’s standard <code>re</code> module.</p>
 </div>
 </div>
+</section>
+<section id="one-problem-two-programming-approaches" class="level2">
+<h2 class="anchored" data-anchor-id="one-problem-two-programming-approaches">0. One problem, two programming approaches</h2>
+<p>The same cipher case study can be implemented with ordinary functions (<strong>procedural programming</strong>) or with classes (<strong>object-oriented programming, OOP</strong>). The algorithms for shifting letters, reading files, counting frequencies and decoding text remain essentially the same. What changes is the way the program organizes data and operations.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../assets/week11-procedural-vs-oop.svg" class="img-fluid figure-img" style="width:100.0%" alt="Comparison of procedural functions and OOP classes for the cipher case study"></p>
+<figcaption>The same cipher case study: data passed explicitly to functions versus state and methods grouped in objects.</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Aspect</th>
+<th>Procedural</th>
+<th>Object-oriented</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Organizing unit</td>
+<td>Function</td>
+<td>Class and object</td>
+</tr>
+<tr class="even">
+<td>Caesar key</td>
+<td>Explicit <code>shift</code> argument</td>
+<td>Instance attribute <code>self._shift</code></td>
+</tr>
+<tr class="odd">
+<td>Letter mapping</td>
+<td>Explicit <code>decode</code> dictionary</td>
+<td>Instance attribute <code>self._decode</code>, exposed via a property</td>
+</tr>
+<tr class="even">
+<td>Common behavior</td>
+<td>Reusable helper functions</td>
+<td>Shared base class and methods</td>
+</tr>
+<tr class="odd">
+<td>Changing the mapping</td>
+<td><code>change_decode(decode, a, b)</code></td>
+<td><code>r.change_decode(a, b)</code></td>
+</tr>
+<tr class="even">
+<td>Notebook workflow</td>
+<td>Define functions, then call them in later cells</td>
+<td>Define classes, then create and use objects in later cells</td>
+</tr>
+</tbody>
+</table>
+<section id="compare-the-same-operation" class="level3">
+<h3 class="anchored" data-anchor-id="compare-the-same-operation">Compare the same operation</h3>
+<p>The following illustrative notebook cells assume the corresponding functions or classes have already been defined in the relevant exercise notebook. They are not a complete implementation.</p>
+<p><strong>Procedural notebook cell:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>shift <span class="op">=</span> <span class="dv">3</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>message <span class="op">=</span> <span class="st">"Hello!"</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>encrypted <span class="op">=</span> encrypt_text(message, shift)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(encrypted)                     <span class="co"># Khoor!</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(decrypt_text(encrypted, shift)) <span class="co"># Hello!</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>OOP notebook cell:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>cipher <span class="op">=</span> Caesar(<span class="dv">3</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>message <span class="op">=</span> <span class="st">"Hello!"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>encrypted <span class="op">=</span> cipher.encrypt_text(message)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(encrypted)                     <span class="co"># Khoor!</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(cipher.decrypt_text(encrypted)) <span class="co"># Hello!</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The procedural version passes the key each time. The OOP version stores the key in the <code>cipher</code> object. Both can reuse one shifting algorithm. In a notebook, there is no need to define a <code>main()</code> function: execute the definition cells first, then the example and test cells.</p>
+<p>For this small problem, explicit parameters make the data flow easy to follow. OOP can be useful when several independent cipher objects must maintain their own state. Neither approach automatically makes an algorithm more efficient or correct. In the supplied OOP exercise, <code>Riddle</code> uses class-level text attributes as specified; in larger applications independent instance data would usually be preferable.</p>
+<p><strong>Practice the two designs:</strong> <a href="../exercises/11-class-exercises.html">Class Exercises OOP</a> · <a href="../exercises/11-class-exercises-procedural.html">Class Exercises</a>.</p>
+</section>
 </section>
 <section id="encrypt-a-message" class="level2">
 <h2 class="anchored" data-anchor-id="encrypt-a-message">1. Encrypt a message</h2>
@@ -600,46 +687,46 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="from-one-letter-to-a-whole-message" class="level3">
 <h3 class="anchored" data-anchor-id="from-one-letter-to-a-whole-message">From one letter to a whole message</h3>
 <p>Our function shifts the 26 English letters, preserves case and copies spaces, punctuation and other characters as they are. <code>ord()</code> gives a character’s numeric code. Subtracting the code of the first letter gives a zero-based position. <code>chr()</code> converts the shifted code back to a character.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> shift_letter(char, key):</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="st">"A"</span> <span class="op">&lt;=</span> char <span class="op">&lt;=</span> <span class="st">"Z"</span>:</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>        first <span class="op">=</span> <span class="bu">ord</span>(<span class="st">"A"</span>)</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> <span class="st">"a"</span> <span class="op">&lt;=</span> char <span class="op">&lt;=</span> <span class="st">"z"</span>:</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>        first <span class="op">=</span> <span class="bu">ord</span>(<span class="st">"a"</span>)</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> char</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    position <span class="op">=</span> <span class="bu">ord</span>(char) <span class="op">-</span> first</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">chr</span>(first <span class="op">+</span> (position <span class="op">+</span> key) <span class="op">%</span> <span class="dv">26</span>)</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> shift_text(text, key):</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> <span class="st">""</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> char <span class="kw">in</span> text:</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        result <span class="op">+=</span> shift_letter(char, key)</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> result</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>message <span class="op">=</span> <span class="st">"Meet at the zoo!"</span></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>encoded <span class="op">=</span> shift_text(message, <span class="dv">3</span>)</span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(encoded)  <span class="co"># Phhw dw wkh crr!</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> shift_letter(char, key):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="st">"A"</span> <span class="op">&lt;=</span> char <span class="op">&lt;=</span> <span class="st">"Z"</span>:</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        first <span class="op">=</span> <span class="bu">ord</span>(<span class="st">"A"</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> <span class="st">"a"</span> <span class="op">&lt;=</span> char <span class="op">&lt;=</span> <span class="st">"z"</span>:</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        first <span class="op">=</span> <span class="bu">ord</span>(<span class="st">"a"</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> char</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    position <span class="op">=</span> <span class="bu">ord</span>(char) <span class="op">-</span> first</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">chr</span>(first <span class="op">+</span> (position <span class="op">+</span> key) <span class="op">%</span> <span class="dv">26</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> shift_text(text, key):</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> <span class="st">""</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> char <span class="kw">in</span> text:</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>        result <span class="op">+=</span> shift_letter(char, key)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> result</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>message <span class="op">=</span> <span class="st">"Meet at the zoo!"</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>encoded <span class="op">=</span> shift_text(message, <span class="dv">3</span>)</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(encoded)  <span class="co"># Phhw dw wkh crr!</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 </section>
 <section id="decrypt-when-the-key-is-known" class="level2">
 <h2 class="anchored" data-anchor-id="decrypt-when-the-key-is-known">2. Decrypt when the key is known</h2>
 <p>Encryption adds the key. Decryption subtracts it. The same function handles both directions because taking the remainder also wraps a negative position around the alphabet. For example, moving three places back from <code>A</code> gives <code>X</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(shift_text(encoded, <span class="op">-</span><span class="dv">3</span>))  <span class="co"># Meet at the zoo!</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> shift_letter(<span class="st">"A"</span>, <span class="op">-</span><span class="dv">3</span>) <span class="op">==</span> <span class="st">"X"</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> shift_text(<span class="st">"Zz!"</span>, <span class="dv">1</span>) <span class="op">==</span> <span class="st">"Aa!"</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> shift_text(shift_text(message, <span class="dv">7</span>), <span class="op">-</span><span class="dv">7</span>) <span class="op">==</span> message</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(shift_text(encoded, <span class="op">-</span><span class="dv">3</span>))  <span class="co"># Meet at the zoo!</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> shift_letter(<span class="st">"A"</span>, <span class="op">-</span><span class="dv">3</span>) <span class="op">==</span> <span class="st">"X"</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> shift_text(<span class="st">"Zz!"</span>, <span class="dv">1</span>) <span class="op">==</span> <span class="st">"Aa!"</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> shift_text(shift_text(message, <span class="dv">7</span>), <span class="op">-</span><span class="dv">7</span>) <span class="op">==</span> message</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The last check is a <strong>round-trip test</strong>. The first two checks also pin down the intended direction and the behavior at the ends of the alphabet.</p>
 </section>
 <section id="recover-an-unknown-key-by-trying-every-shift" class="level2">
 <h2 class="anchored" data-anchor-id="recover-an-unknown-key-by-trying-every-shift">3. Recover an unknown key by trying every shift</h2>
 <p>Suppose you receive <code>Phhw dw wkh crr!</code> without the key. There are 26 possible shifts, including 0, which leaves the message unchanged. A loop can produce every candidate. Read the results and look for a sentence that makes sense.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> key <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">26</span>):</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    candidate <span class="op">=</span> shift_text(encoded, <span class="op">-</span>key)</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Key </span><span class="sc">{</span>key<span class="sc">:2}</span><span class="ss">: </span><span class="sc">{</span>candidate<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> key <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">26</span>):</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    candidate <span class="op">=</span> shift_text(encoded, <span class="op">-</span>key)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Key </span><span class="sc">{</span>key<span class="sc">:2}</span><span class="ss">: </span><span class="sc">{</span>candidate<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The first four candidates are:</p>
 <pre class="text"><code>Key  0: Phhw dw wkh crr!
 Key  1: Oggv cv vjg bqq!
@@ -652,35 +739,35 @@ Key  3: Meet at the zoo!</code></pre>
 <p>A shift changes a letter’s identity but preserves its count. If the plaintext contains ten copies of <code>E</code>, a shift of 3 turns them into ten copies of <code>H</code>. This suggests a shortcut for a longer English message, where <code>E</code> is often the most frequent letter.</p>
 <section id="count-letters-and-select-the-most-frequent" class="level3">
 <h3 class="anchored" data-anchor-id="count-letters-and-select-the-most-frequent">Count letters and select the most frequent</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> count_letters(text):</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    counts <span class="op">=</span> {}</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> char <span class="kw">in</span> text:</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="st">"a"</span> <span class="op">&lt;=</span> char <span class="op">&lt;=</span> <span class="st">"z"</span> <span class="kw">or</span> <span class="st">"A"</span> <span class="op">&lt;=</span> char <span class="op">&lt;=</span> <span class="st">"Z"</span>:</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>            letter <span class="op">=</span> char.upper()</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>            counts[letter] <span class="op">=</span> counts.get(letter, <span class="dv">0</span>) <span class="op">+</span> <span class="dv">1</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> counts</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> most_frequent(counts):</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    best_letter <span class="op">=</span> <span class="va">None</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    best_count <span class="op">=</span> <span class="dv">0</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> letter <span class="kw">in</span> counts:</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> counts[letter] <span class="op">&gt;</span> best_count:</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>            best_letter <span class="op">=</span> letter</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>            best_count <span class="op">=</span> counts[letter]</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> best_letter</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> count_letters(text):</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    counts <span class="op">=</span> {}</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> char <span class="kw">in</span> text:</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="st">"a"</span> <span class="op">&lt;=</span> char <span class="op">&lt;=</span> <span class="st">"z"</span> <span class="kw">or</span> <span class="st">"A"</span> <span class="op">&lt;=</span> char <span class="op">&lt;=</span> <span class="st">"Z"</span>:</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>            letter <span class="op">=</span> char.upper()</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>            counts[letter] <span class="op">=</span> counts.get(letter, <span class="dv">0</span>) <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> counts</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> most_frequent(counts):</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    best_letter <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    best_count <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> letter <span class="kw">in</span> counts:</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> counts[letter] <span class="op">&gt;</span> best_count:</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>            best_letter <span class="op">=</span> letter</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>            best_count <span class="op">=</span> counts[letter]</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> best_letter</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>When counts tie, this version keeps the first letter encountered. With no letters, it returns <code>None</code>.</p>
 </section>
 <section id="test-a-hypothesis-against-the-message" class="level3">
 <h3 class="anchored" data-anchor-id="test-a-hypothesis-against-the-message">Test a hypothesis against the message</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>sample <span class="op">=</span> <span class="st">"Vhh wkh juhhq wuhh."</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>counts <span class="op">=</span> count_letters(sample)</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>common <span class="op">=</span> most_frequent(counts)</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> common <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    guessed_key <span class="op">=</span> (<span class="bu">ord</span>(common) <span class="op">-</span> <span class="bu">ord</span>(<span class="st">"E"</span>)) <span class="op">%</span> <span class="dv">26</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(common, counts[common], guessed_key)  <span class="co"># H 7 3</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(shift_text(sample, <span class="op">-</span>guessed_key))    <span class="co"># See the green tree.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>sample <span class="op">=</span> <span class="st">"Vhh wkh juhhq wuhh."</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>counts <span class="op">=</span> count_letters(sample)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>common <span class="op">=</span> most_frequent(counts)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> common <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    guessed_key <span class="op">=</span> (<span class="bu">ord</span>(common) <span class="op">-</span> <span class="bu">ord</span>(<span class="st">"E"</span>)) <span class="op">%</span> <span class="dv">26</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(common, counts[common], guessed_key)  <span class="co"># H 7 3</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(shift_text(sample, <span class="op">-</span>guessed_key))    <span class="co"># See the green tree.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -694,6 +781,10 @@ Key  3: Meet at the zoo!</code></pre>
 <p>In <code>Meet at the zoo!</code>, the letters E, T and O occur equally often. A short message can have a very different distribution from a long English text. For a second check, use the proposed key on several frequent letters. A Caesar shift must explain <strong>all</strong> of them with the same offset. If the decoded sentence is unclear, inspect the other shifts.</p>
 </div>
 </div>
+</section>
+<section id="from-a-single-key-to-a-letter-mapping" class="level3">
+<h3 class="anchored" data-anchor-id="from-a-single-key-to-a-letter-mapping">From a single key to a letter mapping</h3>
+<p>For a general substitution cipher, different letters need not share one Caesar offset. The exercises extend counting by ranking the ciphertext and reference frequencies (stable order for ties), pairing letters at corresponding ranks, then applying and refining the resulting dictionary. This is a hypothesis, not a guarantee of correct decoding. The paired classroom sample allows a deterministic check. In the procedural notebook, the dictionary is passed to the decoding functions; in the OOP notebook it is stored on the object.</p>
 </section>
 </section>
 <section id="extract-information-with-regular-expressions" class="level2">
@@ -757,23 +848,23 @@ Key  3: Meet at the zoo!</code></pre>
 </table>
 <section id="extract-titles-and-match-complete-rows" class="level3">
 <h3 class="anchored" data-anchor-id="extract-titles-and-match-complete-rows">Extract titles and match complete rows</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>catalogue <span class="op">=</span> (</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"BookID</span><span class="ch">\t</span><span class="st">BookTitle</span><span class="ch">\t</span><span class="st">BookAuthor</span><span class="ch">\t</span><span class="st">BookPrice</span><span class="ch">\n</span><span class="st">"</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1</span><span class="ch">\t</span><span class="st">Iron Flame</span><span class="ch">\t</span><span class="st">Rebecca Yarros</span><span class="ch">\t</span><span class="st">18.42</span><span class="ch">\n</span><span class="st">"</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2</span><span class="ch">\t</span><span class="st">The Woman in Me</span><span class="ch">\t</span><span class="st">Britney Spears</span><span class="ch">\t</span><span class="st">20.93</span><span class="ch">\n</span><span class="st">"</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"3</span><span class="ch">\t</span><span class="st">Fourth Wing</span><span class="ch">\t</span><span class="st">Rebecca Yarros</span><span class="ch">\t</span><span class="st">16.99"</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>title_pattern <span class="op">=</span> re.<span class="bu">compile</span>(<span class="vs">r"</span><span class="dv">^</span><span class="pp">[0-9]</span><span class="op">+</span><span class="ch">\t</span><span class="kw">(</span><span class="pp">[^</span><span class="ch">\t\n</span><span class="pp">]</span><span class="op">+</span><span class="kw">)</span><span class="ch">\t</span><span class="vs">"</span>, re.MULTILINE)</span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(title_pattern.findall(catalogue))</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="co"># ['Iron Flame', 'The Woman in Me', 'Fourth Wing']</span></span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>author_pattern <span class="op">=</span> re.<span class="bu">compile</span>(<span class="vs">r"</span><span class="dv">^.</span><span class="op">*</span><span class="ch">\t</span><span class="vs">Britney Spears</span><span class="ch">\t</span><span class="dv">.</span><span class="op">*</span><span class="dv">$</span><span class="vs">"</span>, re.MULTILINE)</span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> row <span class="kw">in</span> author_pattern.findall(catalogue):</span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(row)</span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="co"># 2    The Woman in Me    Britney Spears    20.93</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>catalogue <span class="op">=</span> (</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"BookID</span><span class="ch">\t</span><span class="st">BookTitle</span><span class="ch">\t</span><span class="st">BookAuthor</span><span class="ch">\t</span><span class="st">BookPrice</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1</span><span class="ch">\t</span><span class="st">Iron Flame</span><span class="ch">\t</span><span class="st">Rebecca Yarros</span><span class="ch">\t</span><span class="st">18.42</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2</span><span class="ch">\t</span><span class="st">The Woman in Me</span><span class="ch">\t</span><span class="st">Britney Spears</span><span class="ch">\t</span><span class="st">20.93</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"3</span><span class="ch">\t</span><span class="st">Fourth Wing</span><span class="ch">\t</span><span class="st">Rebecca Yarros</span><span class="ch">\t</span><span class="st">16.99"</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>title_pattern <span class="op">=</span> re.<span class="bu">compile</span>(<span class="vs">r"</span><span class="dv">^</span><span class="pp">[0-9]</span><span class="op">+</span><span class="ch">\t</span><span class="kw">(</span><span class="pp">[^</span><span class="ch">\t\n</span><span class="pp">]</span><span class="op">+</span><span class="kw">)</span><span class="ch">\t</span><span class="vs">"</span>, re.MULTILINE)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(title_pattern.findall(catalogue))</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="co"># ['Iron Flame', 'The Woman in Me', 'Fourth Wing']</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>author_pattern <span class="op">=</span> re.<span class="bu">compile</span>(<span class="vs">r"</span><span class="dv">^.</span><span class="op">*</span><span class="ch">\t</span><span class="vs">Britney Spears</span><span class="ch">\t</span><span class="dv">.</span><span class="op">*</span><span class="dv">$</span><span class="vs">"</span>, re.MULTILINE)</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> row <span class="kw">in</span> author_pattern.findall(catalogue):</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(row)</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="co"># 2    The Woman in Me    Britney Spears    20.93</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The raw string prefix <code>r</code> passes backslashes through to the pattern. In the first expression, <code>^[0-9]+</code> requires a numeric ID at the beginning of the line, so the header is skipped. The parentheses capture the title between two tabs. With a single capturing group, <code>findall()</code> returns its contents. The second pattern has no capturing group, so each match contains the whole row.</p>
 </section>
 </section>
@@ -1221,8 +1312,8 @@ Key  3: Meet at the zoo!</code></pre>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../exercises/11-class-exercises.html" class="pagination-link" aria-label="Class exercises">
-        <span class="nav-page-text">Class exercises</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../exercises/11-class-exercises.html" class="pagination-link" aria-label="Class Exercises OOP">
+        <span class="nav-page-text">Class Exercises OOP</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>
