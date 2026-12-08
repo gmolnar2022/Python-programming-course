@@ -1,0 +1,39 @@
+---
+title: "Project Presentation Booking – Teacher"
+page-layout: full
+toc: false
+---
+
+This page is for the instructor. All changes are recorded in the booking ledger. The fixed Semicolon Society reservation cannot be moved on this page. You can assign or move other teams even after the student booking deadline, while respecting the same eligibility and mixed-team limits.
+
+```{=html}
+<style>
+#pbt{max-width:1100px;margin:auto}#pbt input,#pbt select{max-width:100%;padding:6px}#pbt button{margin:4px;padding:6px 12px}#pbt table{width:100%;border-collapse:collapse}#pbt td,#pbt th{padding:7px;border-bottom:1px solid #d5dde5;text-align:left}#pbt-msg{white-space:pre-wrap}#pbt-msg[role=alert]{color:#a32121}#pbt [hidden]{display:none!important}#pbt .pbt-scroll{overflow:auto}
+</style>
+<div id="pbt">
+ <form id="pbt-form"><label>Teacher API key <input id="pbt-key" type="password" autocomplete="off" required></label> <button type="submit" class="btn btn-primary">Load schedule</button></form>
+ <p id="pbt-msg" aria-live="polite"></p>
+ <section id="pbt-active" hidden>
+  <p id="pbt-summary"></p><button id="pbt-refresh" class="btn btn-outline-primary">Refresh</button><button id="pbt-export" class="btn btn-outline-success">Export CSV for Excel</button><button id="pbt-close" class="btn btn-outline-secondary">Close</button>
+  <div class="pbt-scroll" id="pbt-schedule"></div>
+  <h2>Assign or move a team</h2><label>Team <select id="pbt-team"></select></label> <label>Slot <select id="pbt-slot"></select></label> <button id="pbt-book" class="btn btn-primary">Save booking</button><button id="pbt-clear" class="btn btn-outline-danger">Clear booking</button>
+  <h2>Teams without a booking</h2><div id="pbt-pending"></div>
+ </section>
+</div>
+<script>
+(()=>{'use strict';const API='https://itarch-backend-fpdsf6brfpanf5d8.northeurope-01.azurewebsites.net/api/teacherProjectBooking';const $=id=>document.getElementById(id);let key='',state=null,busy=false;
+const el=(tag,txt)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;return e;};function say(s,error=false){$('pbt-msg').textContent=s;$('pbt-msg').setAttribute('role',error?'alert':'status');}
+try{const old=sessionStorage.getItem('teacher_function_key');if(old)$('pbt-key').value=old;}catch{}
+async function send(body){const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),25000);try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-functions-key':key},body:JSON.stringify(body),cache:'no-store',signal:ctrl.signal});if(r.status===401||r.status===403)throw Error('Invalid teacher API key. Use a host key or the key for teacherProjectBooking.');const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||'Request failed.');return d.state;}finally{clearTimeout(timer);}}
+async function run(fn){if(busy)return;busy=true;$('pbt').querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn();}catch(e){say(e.name==='AbortError'?'Request timed out. Refresh before retrying.':e.message,true);}finally{busy=false;$('pbt').querySelectorAll('button').forEach(b=>b.disabled=false);}}
+function options(){const id=$('pbt-team').value,t=state.teams.find(x=>x.team_id===id),s=$('pbt-slot');s.replaceChildren();if(!t)return;for(const slot of state.slots){if(!t.eligible.includes(slot.group)||slot.locked||(slot.team_id&&slot.team_id!==id))continue;if(t.mixed&&state.mixed_counts[slot.group]-(state.slots.find(x=>x.id===t.slot_id)?.group===slot.group?1:0)>=3)continue;const o=el('option',`${slot.group} ${slot.start}–${slot.end}`);o.value=slot.id;o.selected=t.slot_id===slot.id;s.append(o);}}
+function render(s){state=s;$('pbt-active').hidden=false;const pending=s.teams.filter(x=>!x.slot_id);$('pbt-summary').textContent=`Booked: ${s.teams.length-pending.length}/${s.teams.length} · Mixed G01: ${s.mixed_counts.G01}/3 · Mixed G02: ${s.mixed_counts.G02}/3 · Student booking ${s.closed?'closed':'open'}`;const table=el('table'),head=el('tr');for(const h of ['Session','Time','Team','Founder group','Status'])head.append(el('th',h));const thead=el('thead');thead.append(head);table.append(thead);const tbody=el('tbody');for(const x of s.slots){const t=s.teams.find(t=>t.team_id===x.team_id),row=el('tr');for(const v of [x.group,`${x.start}–${x.end}`,x.team_name||'—',t?.founder_group||'',x.locked?'Fixed':x.team_name?'Booked':'Available'])row.append(el('td',v));tbody.append(row);}table.append(tbody);$('pbt-schedule').replaceChildren(table);const old=$('pbt-team').value;$('pbt-team').replaceChildren();for(const t of s.teams.filter(t=>!s.slots.some(x=>x.team_id===t.team_id&&x.locked))){const o=el('option',`${t.name} · ${t.eligible.join('/')} · ${t.slot_id||'Unbooked'}`);o.value=t.team_id;$('pbt-team').append(o);}for(const t of s.inactive_bookings){const o=el('option',`Inactive registration · ${t.slot_id} (clear only)`);o.value=t.team_id;$('pbt-team').append(o);}if([...$('pbt-team').options].some(o=>o.value===old))$('pbt-team').value=old;options();const ul=el('ul');for(const t of pending)ul.append(el('li',`${t.name} (${t.eligible.join(', ')})`));$('pbt-pending').replaceChildren(pending.length?ul:el('p','All active teams are booked.'));}
+async function refresh(){render(await send({action:'overview'}));}
+$('pbt-form').onsubmit=e=>{e.preventDefault();run(async()=>{key=$('pbt-key').value.trim();$('pbt-key').value='';await refresh();say('Schedule loaded.');});};$('pbt-refresh').onclick=()=>run(async()=>{await refresh();say('Refreshed.');});$('pbt-close').onclick=()=>{if(busy)return;key='';state=null;$('pbt-active').hidden=true;$('pbt-schedule').replaceChildren();$('pbt-team').replaceChildren();$('pbt-slot').replaceChildren();$('pbt-pending').replaceChildren();say('Closed.');};$('pbt-team').onchange=options;
+function mutate(action){if(!state)return;const id=$('pbt-team').value,t=state.teams.find(x=>x.team_id===id),old=t?.slot_id||state.inactive_bookings.find(x=>x.team_id===id)?.slot_id||null;const slot=$('pbt-slot').value;if(!id||(action==='book'&&(!t||!slot))||(action==='clear'&&!old)){say('Select an appropriate team and slot.',true);return;}if(!confirm(action==='book'?'Save this booking?':'Clear this booking?'))return;run(async()=>{try{render(await send({action,team_id:id,slot_id:slot,expected_slot:old}));say('Saved.');}catch(e){try{await refresh();}catch{}throw e;}});}
+$('pbt-book').onclick=()=>mutate('book');$('pbt-clear').onclick=()=>mutate('clear');
+function csv(v){let s=String(v??'');if(/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}
+$('pbt-export').onclick=()=>{if(!state)return;const rows=[['Session','Start','End','Team','Founder group','Status'],...state.slots.map(x=>[x.group,x.start,x.end,x.team_name||'',state.teams.find(t=>t.team_id===x.team_id)?.founder_group||'',x.locked?'Fixed':x.team_name?'Booked':'Available']),...state.teams.filter(t=>!t.slot_id).map(t=>['','','',t.name,t.founder_group,'Unbooked'])];const blob=new Blob(['\ufeff'+rows.map(r=>r.map(csv).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='project-presentations-2026-12-09.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+})();
+</script>
+```

@@ -6,6 +6,8 @@ toc: false
 
 [Project team registration](../project/register.qmd) — create your team or accept an invitation.
 
+[**Project Presentation Booking – Teacher**](project-booking.qmd) — view, assign or export presentation slots.
+
 
 <style>
 .teacher-toolbar {
