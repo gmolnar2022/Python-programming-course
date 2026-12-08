@@ -2130,5 +2130,12 @@
       "Week 11",
       "Final test practice"
     ]
+  },
+  {
+    "objectID": "teacher/project-booking.html",
+    "href": "teacher/project-booking.html",
+    "title": "Project Presentation Booking – Teacher",
+    "section": "",
+    "text": "This page is for the instructor. All changes are recorded in the booking ledger. The fixed Semicolon Society reservation cannot be moved on this page. You can assign or move other teams even after the student booking deadline, while respecting the same eligibility and mixed-team limits.\n\n\n Teacher API key  Load schedule\n \n \n  RefreshExport CSV for ExcelClose\n  \n  Assign or move a teamTeam  Slot  Save bookingClear booking\n  Teams without a booking"
   }
 ]

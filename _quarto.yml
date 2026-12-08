@@ -53,6 +53,7 @@ project:
     - exercises/11-class-exercises-procedural.qmd
     - quizzes/final-test-practice.qmd
     - project/presentation.qmd
+    - teacher/project-booking.qmd
     # - lessons/12-review.qmd
     # - assessments/index.qmd
     # - assessments/midterm-1.qmd
