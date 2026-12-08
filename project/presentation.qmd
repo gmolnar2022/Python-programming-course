@@ -1,0 +1,45 @@
+---
+title: "Project Presentation Booking"
+page-layout: full
+toc: false
+---
+
+**Wednesday, 9 December 2026** · 6 minutes for your presentation + 2 minutes for questions and transition.
+
+Choose one available slot for your entire team. Teams with members from both G01 and G02 may select either session (up to three mixed teams per session). Any accepted member may book or move the team's slot until **Tuesday, 8 December, 22:00 CET**. Coordinate with your teammates before making changes. 
+
+```{=html}
+<style>
+#pb{max-width:1000px;margin:auto}#pb .pb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}#pb .pb-card{padding:16px;border:1px solid #d5dde5;border-radius:10px;margin-bottom:12px}#pb .pb-slot{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:52px;padding:8px 0;border-bottom:1px solid #d5dde5}#pb .pb-slot:last-child{border:0}#pb .pb-slot span{overflow-wrap:anywhere}#pb button{padding:6px 12px;cursor:pointer}#pb input{max-width:100%;padding:7px}#pb .pb-login{display:flex;flex-wrap:wrap;gap:12px;align-items:end}#pb label{display:flex;flex-direction:column;gap:5px}#pb [hidden]{display:none!important}#pb-msg{white-space:pre-wrap}#pb-msg[role=alert]{color:#a32121}#pb .pb-own{font-weight:bold;color:#176b46}@media(max-width:650px){#pb .pb-grid{grid-template-columns:1fr}}
+</style>
+<div id="pb">
+ <form id="pb-login" class="pb-card pb-login">
+  <label>Neptun code<input id="pb-neptun" maxlength="6" required autocomplete="username"></label>
+  <label>Dashboard password<input id="pb-password" type="password" maxlength="128" required autocomplete="current-password"></label>
+  <button class="btn btn-primary" type="submit">Sign in</button>
+ </form>
+ <p id="pb-msg" aria-live="polite"></p>
+ <div id="pb-active" hidden>
+  <div class="pb-card"><h2 id="pb-team"></h2><p id="pb-own"></p><p id="pb-info"></p><button id="pb-refresh" class="btn btn-outline-primary">Refresh availability</button> <button id="pb-close" class="btn btn-outline-secondary">Sign out</button> <span id="pb-time"></span></div>
+  <div id="pb-slots" class="pb-grid"></div>
+ </div>
+</div>
+<script>
+(()=>{'use strict';
+const API='https://itarch-backend-fpdsf6brfpanf5d8.northeurope-01.azurewebsites.net/api';
+const $=id=>document.getElementById(id);let token='',expires=0,current=null,busy=false,epoch=0;
+function el(tag,txt,cls){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e;}
+function say(msg,error=false){$('pb-msg').textContent=msg;$('pb-msg').setAttribute('role',error?'alert':'status');}
+function close(msg='Signed out.'){epoch++;token='';expires=0;current=null;$('pb-active').hidden=true;$('pb-login').hidden=false;$('pb-password').value='';$('pb-slots').replaceChildren();$('pb-team').textContent='';$('pb-own').textContent='';$('pb-info').textContent='';say(msg);}
+async function request(endpoint,body){const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),25000);try{const r=await fetch(API+'/'+endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:ctrl.signal});const d=await r.json();if(!r.ok||!d.success){if(r.status===401&&token)close('Session expired. Sign in again.');throw Error(d.error||'Request failed.');}return d;}catch(e){if(e.name==='AbortError')throw Error('Request timed out. Refresh to check whether the booking was saved before retrying.');throw e;}finally{clearTimeout(timer);}}
+function setBusy(value){busy=value;$('pb').querySelectorAll('button').forEach(b=>b.disabled=value);}
+async function run(fn){if(busy)return;setBusy(true);try{await fn();}catch(e){say(e.message,true);}finally{setBusy(false);}}
+function render(s){current=s;const t=s.my_team;$('pb-team').textContent=t.name;$('pb-own').textContent=t.slot_id?'Your booking: '+s.slots.filter(x=>x.own).map(x=>`${x.group}, ${x.start}–${x.end}`).join('')+(t.locked?' (fixed reservation)':''):'No booking yet.';$('pb-info').textContent='Eligible sessions: '+t.eligible.join(', ')+(s.closed?' · Booking closed.':' · Booking open.');const parent=$('pb-slots');parent.replaceChildren();for(const g of ['G01','G02']){const card=el('section',null,'pb-card');card.append(el('h3',g+(g==='G01'?' · 11:40–13:10':' · 15:30–17:00')),el('p',`Mixed teams: ${s.mixed_counts[g]} / ${s.mixed_limit}`));for(const slot of s.slots.filter(x=>x.group===g)){const row=el('div',null,'pb-slot');row.append(el('strong',`${slot.start}–${slot.end}`));if(slot.team_name){row.append(el('span',slot.team_name+(slot.own?' (your team)':'')+(slot.locked?' · Fixed':''),slot.own?'pb-own':''));}else if(slot.available){const b=el('button',t.slot_id?'Move here':'Book','btn btn-outline-primary');b.type='button';b.onclick=()=>{if(confirm(`${t.slot_id?'Move your team to':'Book'} ${g} ${slot.start}–${slot.end}?`))run(async()=>{try{const d=await request('projectBookingAction',{token,action:'book',slot_id:slot.id,expected_slot:current.my_team.slot_id});if(token){render(d.state);say('Your booking was saved.');}}catch(e){if(token){try{render((await request('projectBookingState',{token})).state);}catch{}}throw e;}});};row.append(b);}else row.append(el('span',s.closed?'Closed':!t.eligible.includes(g)?'Not eligible':t.locked?'Fixed reservation':'Mixed-team limit reached'));card.append(row);}parent.append(card);}}
+async function refresh(){const v=epoch,d=await request('projectBookingState',{token});if(v===epoch&&token)render(d.state);}
+$('pb-login').onsubmit=e=>{e.preventDefault();run(async()=>{const v=++epoch,body={neptun:$('pb-neptun').value.trim().toUpperCase(),password:$('pb-password').value};$('pb-password').value='';const d=await request('projectTeamLogin',body);if(v!==epoch)return;if(d.state.scope!=='live')throw Error('Booking is available only for live, finalized teams.');token=d.access.token;expires=Date.now()+Math.max(0,Date.parse(d.access.expires_at)-Date.parse(d.access.server_time));try{await refresh();}catch(e){close('Unable to open booking.');throw e;}if(v===epoch&&token){$('pb-login').hidden=true;$('pb-active').hidden=false;say('Choose an available slot.');}});};
+$('pb-refresh').onclick=()=>run(async()=>{await refresh();say('Availability refreshed.');});$('pb-close').onclick=()=>close();
+setInterval(()=>{if(!token)return;const left=Math.ceil((expires-Date.now())/1000);if(left<=0){close('Viewing session expired. Sign in again.');return;}$('pb-time').textContent=`Session: ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;},1000);
+setInterval(()=>{if(token&&!busy&&!$('pb-active').hidden)run(refresh);},20000);
+})();
+</script>
+```

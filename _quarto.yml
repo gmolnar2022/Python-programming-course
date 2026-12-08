@@ -52,6 +52,7 @@ project:
     - exercises/11-class-exercises.qmd
     - exercises/11-class-exercises-procedural.qmd
     - quizzes/final-test-practice.qmd
+    - project/presentation.qmd
     # - lessons/12-review.qmd
     # - assessments/index.qmd
     # - assessments/midterm-1.qmd
@@ -167,6 +168,10 @@ website:
             text: "Warm-up test"
           - href: quizzes/final-test-practice.qmd
             text: "Final test practice"
+      - section: "Week 12"
+        contents:
+          - href: project/presentation.qmd
+            text: "Project Presentation Booking"
       # - section: "Week 12"
       #   contents:
       #     - href: lessons/12-review.qmd
