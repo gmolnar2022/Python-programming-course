@@ -4,6 +4,7 @@ project:
   execute-dir: project
   resources: 
     - assets/**
+    - assessments/assets/**
     - exercises/assets/**
     - quizzes/assets/**
     - exercises/*-colab.ipynb
@@ -54,6 +55,8 @@ project:
     - quizzes/final-test-practice.qmd
     - project/presentation.qmd
     - teacher/project-booking.qmd
+    - teacher/final-test.qmd
+    - assessments/final.qmd
     # - lessons/12-review.qmd
     # - assessments/index.qmd
     # - assessments/midterm-1.qmd
@@ -173,6 +176,8 @@ website:
         contents:
           - href: project/presentation.qmd
             text: "Project Presentation Booking"
+          - href: assessments/final.qmd
+            text: "Final Test"
       # - section: "Week 12"
       #   contents:
       #     - href: lessons/12-review.qmd

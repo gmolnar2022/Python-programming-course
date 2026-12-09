@@ -1,0 +1,161 @@
+---
+title: "Final Test"
+toc: false
+page-layout: full
+execute:
+  enabled: false
+---
+
+```{=html}
+<style>
+#pf{max-width:1050px;margin:auto}#pf [hidden]{display:none!important}.pf-card{border:1px solid #aeb8c2;border-radius:8px;padding:1rem;margin:1rem 0}.pf-card pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:.6rem;background:rgba(127,127,127,.09)}#pf textarea{width:100%;min-height:15rem;font:14px/1.5 Consolas,monospace;tab-size:4}#pf label{display:block;margin:.45rem 0}#pf button{margin:.25rem;padding:.45rem .8rem}.pf-bar{position:sticky;top:0;z-index:10;background:var(--bs-body-bg,#fff);padding:.5rem;border-bottom:1px solid #aeb8c2;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pf-bar strong{font-variant-numeric:tabular-nums}.pf-diagram{max-width:100%;max-height:520px;display:block;margin:.5rem 0}#pf fieldset{border:0;min-width:0;padding:0}#pf .final-cheat{margin:0;flex:1;min-width:200px}#pf .final-cheat-body{max-height:45vh}#pf-status{white-space:pre-wrap}#pf-monitor-warning{flex-basis:100%;padding:.6rem;border:1px solid #a56d00;background:#fff3cd;color:#664d03;border-radius:4px;font-weight:600}
+</style>
+<div id="pf">
+<section id="pf-login">
+<p><strong>15 multiple-choice questions · 4 programming tasks · 35 points · 60 minutes</strong></p>
+<p>The timer starts when you select Start / resume. It continues if you leave or reload the page. Only the instructor can grant additional time. If a technical issue occurs, contact the instructor immediately; do not start a new attempt. Your answers are saved automatically; check the save status. Only the instructor can open the exam for your group. Work individually. The built-in cheat sheet is permitted. Browser visibility and focus changes are recorded for review; normal copying and pasting within this page are permitted. By default, the first detected hidden-page event gives a warning and the second locks and automatically submits the attempt. The actual limit is shown after sign-in. Contact your instructor if this occurs for a justified reason.</p>
+<form id="pf-form"><label>Neptun code <input id="pf-neptun" maxlength="6" autocomplete="username"></label><label>Password <input id="pf-password" type="password" autocomplete="current-password"></label><details><summary>Instructor-authorized pilot only</summary><label>Pilot code <input id="pf-pilot" autocomplete="off"></label></details><button type="submit" class="btn btn-primary">Start / resume</button></form>
+</section>
+<p id="pf-status" role="status" aria-live="polite"></p>
+<section id="pf-work" hidden>
+<div class="pf-bar"><strong id="pf-id"></strong><strong id="pf-timer"></strong><span id="pf-progress"></span><span id="pf-monitor"></span><span id="pf-save"></span><button id="pf-save-now" type="button">Save now</button><button id="pf-backup" type="button">Download local backup</button><button id="pf-submit" type="button" class="btn btn-primary">Submit final test</button><div id="pf-monitor-warning" role="alert" hidden></div>
+<style>
+.final-cheat{border:1px solid #aeb8c2;border-radius:8px;background:var(--bs-body-bg,#fff);color:var(--bs-body-color,#202b35);margin:12px 0;max-width:100%;user-select:text}
+.final-cheat>summary{cursor:pointer;font-weight:650;padding:12px;list-style-position:inside}
+.final-cheat-body{padding:0 12px 12px;max-height:55vh;overflow:auto;overscroll-behavior:contain}
+.final-cheat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.final-cheat h3{font-size:1rem;margin:10px 0 6px}
+.final-cheat pre{font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre;overflow:auto;background:rgba(127,127,127,.09);padding:10px;border-radius:4px;user-select:text;-webkit-user-select:text}
+.final-cheat-note{font-size:.92rem;margin:4px 0 12px}
+</style>
+<details class="final-cheat" id="final-exam-cheat-sheet">
+<summary>Python Cheat Sheet — permitted exam reference</summary>
+<div class="final-cheat-body"><p class="final-cheat-note">Select code with your mouse and use Ctrl+C / Ctrl+V. This reference is part of the exam page. Snippets are independent; adapt variable names to the task. Use explicit loops and conditions. No list, dictionary or set methods, algorithm shortcuts, break/continue, early return, or imports except random.</p><div class="final-cheat-grid">
+<section><h3>01 · Input values, output and operators</h3><pre><code># Inputs are supplied by the runner.
+print(a, b, sep=&quot; - &quot;)
+print(f&quot;Average: {x:.2f}&quot;)
+n = int(s)
+x = float(s)
+s = str(n)
+# + - * / // % **
+# == != &lt; &lt;= &gt; &gt;= and or not
+# True, False, None</code></pre></section><section><h3>02 · Selection and iteration</h3><pre><code>if x &gt; 0:
+    print(&quot;Positive&quot;)
+elif x == 0:
+    print(&quot;Zero&quot;)
+else:
+    print(&quot;Negative&quot;)
+
+for i in range(1, n + 1):
+    print(i)
+
+i = 0
+while i &lt; n:
+    i += 1
+# range(start, stop, step): stop excluded
+# Optional, if needed:
+import random
+r = random.randint(1, 6)</code></pre></section><section><h3>03 · Strings and collections</h3><pre><code>s = &quot;Python&quot;
+s[0]; s[-1]; s[1:4]; s[::-1]
+s.lower(); s.upper(); s.strip()
+s.split(&quot;;&quot;); &quot;;&quot;.join(parts)
+s.startswith(&quot;P&quot;); s.isspace()
+a = [1, 2, 3]
+b = a[:]   # separate shallow copy
+b = b + [4]  # list concatenation, no method
+a[0], a[-1] = a[-1], a[0]
+t = (1, 2)
+len(a); x in a; x not in a; a[i][j]
+A, B = {1, 2}, {2, 3}
+A &amp; B; A | B; A - B
+d = {&quot;a&quot;: 1}; d[&quot;b&quot;] = 2
+for key in d:
+    print(key, d[key])</code></pre></section><section><h3>04 · Frequency and nested lists</h3><pre><code>freq = {}
+for x in values:
+    if x not in freq:
+        freq[x] = 0
+    freq[x] += 1
+
+matrix = []
+for i in range(n):
+    row = []
+    for j in range(m):
+        row = row + [0]
+    matrix = matrix + [row]</code></pre></section><section><h3>05 · Basic algorithms I</h3><pre><code>total = 0
+count = 0
+for x in a:
+    total += x
+    if x &gt; limit:
+        count += 1
+if len(a) &gt; 0:
+    average = total / len(a)
+
+# Maximum; reverse &gt; for minimum.
+# Assume non-empty list.
+best = a[0]
+for x in a:
+    if x &gt; best:
+        best = x
+
+# Linear search
+# Assume a is a list.
+i = 0
+while i &lt; len(a) and a[i] != target:
+    i += 1
+found = i &lt; len(a)
+index = -1
+if found:
+    index = i</code></pre></section><section><h3>06 · Basic algorithms II</h3><pre><code># Filtering / transformation
+out = []
+for x in a:
+    if x &gt; limit:
+        out = out + [x * 2]
+
+# Separation: use two lists, one per branch.
+# Swap sort (ascending)
+for i in range(len(a) - 1):
+    for j in range(i + 1, len(a)):
+        if a[i] &gt; a[j]:
+            a[i], a[j] = a[j], a[i]
+
+# Bubble sort (ascending)
+for i in range(len(a) - 1):
+    for j in range(len(a) - 1 - i):
+        if a[j] &gt; a[j + 1]:
+            a[j], a[j + 1] = a[j + 1], a[j]</code></pre></section><section><h3>07 · Functions and number patterns</h3><pre><code>def power(x, p=2):
+    result = x ** p
+    return result
+
+# Prime: n &gt;= 2; test divisors d*d &lt;= n
+# Fibonacci: a, b = b, a + b
+# Factorial: product starts at 1; loop 1..n
+# Digit processing: n % 10, n // 10
+# Reverse digits: rev = rev*10 + n%10
+# GCD: while b != 0: a, b = b, a % b</code></pre></section><section><h3>08 · Text files</h3><pre><code>with open(&quot;a.txt&quot;, &quot;r&quot;, encoding=&quot;utf-8&quot;) as f:
+    text = f.read()
+
+with open(&quot;c.csv&quot;, encoding=&quot;utf-8&quot;) as f:
+    header = f.readline()
+    for line in f:
+        if line.strip() != &quot;&quot;:
+            row = line.strip().split(&quot;;&quot;)
+            for i in range(len(row)):
+                row[i] = row[i].strip()
+            price = float(row[3])
+
+# Only if writing is requested:
+with open(&quot;out.txt&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+    f.write(&quot;;&quot;.join(row) + &quot;\n&quot;)</code></pre></section><section><h3>09 · Exception handling (Part A only)</h3><pre><code>try:
+    x = int(s)
+except ValueError:
+    print(&quot;Invalid&quot;)
+else:
+    print(&quot;OK&quot;)
+finally:
+    print(&quot;Done&quot;)</code></pre></section></div></div></details></div>
+<fieldset id="pf-fields"><h2>Part A — Python knowledge in practice (15 points)</h2><p>Select one answer for each question. Interpret the code without running it.</p><div id="pf-questions"></div><h2>Part B — Programming (20 points)</h2><p>Use explicit sequence, selection and iteration. No list, dictionary or set methods, algorithm shortcuts, break/continue, early return, recursion, comprehensions, classes, lambda, or imports except random. Use the supplied inputs; no keyboard input. The public example can be run in the browser. The remaining cases are reserved for instructor assessment. Algorithmic efficiency is also assessed: avoid unnecessary full traversals or avoidable nested iterations. Follow the task-specific instructions.</p><div id="pf-tasks"></div></fieldset>
+</section><section id="pf-done" hidden><h2>Submission received</h2><p>Your answers have been locked. If time expired or monitoring triggered submission for a justified reason, contact the instructor; after authorized additional time or unlock, reload and sign in again. Your result will appear in My Progress after the instructor publishes it.</p><button id="pf-download" type="button">Download accepted answer copy</button><button id="pf-recovery" type="button" hidden>Download unaccepted local recovery copy</button></section>
+</div>
+<script src="assets/final-common.js"></script>
+<script src="assets/final-student.js"></script>
+```

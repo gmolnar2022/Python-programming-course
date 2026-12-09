@@ -69,6 +69,10 @@ function elapsedTime(seconds){
 }
 function details(r){
  const d=r?.details;if(!d)return '';
+ if(d.grading_source==='teacher'){
+  const tasks=(d.solutions||[]).map(t=>`<section><strong>${escape(t.title||t.task_id)}</strong><p>Submitted code</p><pre><code>${escape(t.code||'No code submitted.')}</code></pre><p>Approved score: ${escape(t.teacher_score)} / ${escape(t.teacher_max_score)}</p>${t.teacher_feedback?`<p class="sd-feedback">${escape(t.teacher_feedback)}</p>`:''}</section>`).join('');
+  return `<details class="sd-details"><summary>View submission and instructor feedback</summary><p>Theory: ${escape(d.theory_score)} / 15</p>${tasks}</details>`;
+ }
  const tasks=(d.solutions||[]).map(t=>`<section><strong>${escape(t.title||t.task_id)}</strong>${t.text?`<p class="sd-task">${escape(t.text)}</p>`:''}${t.expected_output?`<p class="sd-task"><strong>Expected output:</strong> ${escape(t.expected_output)}</p>`:''}<p>Submitted code</p><pre><code>${escape(t.code||'No code submitted.')}</code></pre>${t.ai_score!==null&&t.ai_score!==undefined?`<p class="sd-muted">AI preliminary score: ${escape(t.ai_score)}${t.ai_max_score!==null&&t.ai_max_score!==undefined?' / '+escape(t.ai_max_score):''}</p>`:''}${t.ai_feedback?`<p class="sd-feedback">${escape(t.ai_feedback)}</p>`:''}</section>`).join('');
  return `<details class="sd-details"><summary>View submission and feedback</summary><p class="sd-ai-note">AI feedback is a preliminary assessment. The finalized score and instructor comment above are authoritative.</p>${tasks}${d.ai_feedback&&!(d.solutions||[]).some(t=>t.ai_feedback)?`<p><strong>AI overall feedback</strong></p><p class="sd-feedback">${escape(d.ai_feedback)}</p>`:!(d.solutions||[]).some(t=>t.ai_feedback)?'<p class="sd-muted">No AI feedback available.</p>':''}</details>`;
 }
