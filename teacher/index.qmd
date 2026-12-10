@@ -10,6 +10,8 @@ toc: false
 
 [**Final Test – Teacher**](final-test.qmd) — open the exam, monitor attempts and publish results.
 
+[**Project Results Import**](#pr-panel) — import, review and publish project grades.
+
 
 <style>
 .teacher-toolbar {
@@ -2077,6 +2079,69 @@ pwEl('passwordInitial').addEventListener('click',async()=>{
  function clearDetails(){epoch++;selected=null;$('ps-teacher-files').replaceChildren();$('ps-teacher-assignment').replaceChildren();$('ps-teacher-message').textContent='';$('ps-teacher-panel').hidden=true;}
  $('pt-teacher-scope').addEventListener('change',clearDetails);
  $('logoutButton').addEventListener('click',clearDetails);
+})();
+</script>
+```
+
+<!-- project-results-import-v1 -->
+## Project Results Import
+
+```{=html}
+<section id="pr-panel" style="border:1px solid #dce3eb;border-radius:10px;padding:16px;margin:12px 0">
+<p>Import the offline project evaluation JSON as drafts. Published grades stay unchanged until you explicitly approve the new results. Only the live registration is supported.</p>
+<label>Evaluation JSON <input type="file" id="pr-file" accept=".json,application/json"></label>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0">
+<button type="button" class="teacher-button" id="pr-preview">Preview JSON</button>
+<button type="button" class="teacher-button" id="pr-load">Load saved results</button>
+<button type="button" class="teacher-button teacher-button-primary" id="pr-import" disabled>Import drafts</button>
+<button type="button" class="teacher-button teacher-button-success" id="pr-publish" disabled>Approve &amp; publish selected</button>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+<label>Group <select id="pr-group"><option value="">All</option><option>G01</option><option>G02</option></select></label>
+<label>Status <select id="pr-status"><option value="">All</option><option>Ready</option><option>Incomplete</option><option>Updated draft</option><option>Published</option><option>New</option><option>Unchanged</option></select></label>
+<label>Search <input id="pr-search" placeholder="Name, Neptun, team"></label>
+<button type="button" class="teacher-button" id="pr-select" disabled>Select visible ready rows</button>
+<button type="button" class="teacher-button" id="pr-clear">Clear selection</button>
+</div>
+<p id="pr-message" role="status" aria-live="polite"></p><p id="pr-stats"></p>
+<div style="overflow:auto"><table class="teacher-table"><thead><tr><th>Choose</th><th>Group</th><th>Student</th><th>Team</th><th>Notebook /10</th><th>PDF /5</th><th>PPT /5</th><th>Defence /10</th><th>Draft /30</th><th>Published /30</th><th>Status</th><th>Review / publish</th></tr></thead><tbody id="pr-body"></tbody></table></div>
+</section>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id), E=(tag,text)=>{const e=document.createElement(tag);if(text!=null)e.textContent=String(text);return e;};
+ const api='https://itarch-backend-fpdsf6brfpanf5d8.northeurope-01.azurewebsites.net/api/teacherProjectResults';
+ const key=()=>sessionStorage.getItem('teacher_function_key')||'';
+ let rows=[],revision=null,digest=null,fileData=null,mode='saved',selected=new Set(),busy=false,epoch=0;
+ const display=x=>x==null?'—':Number(x).toLocaleString('en-GB',{maximumFractionDigits:2});
+ const subtotal=(r,p)=>{const v=Object.entries(r.team_scores).filter(([k])=>k.startsWith(p+'_')).map(([,v])=>v);return v.some(x=>x==null)?null:v.reduce((a,b)=>a+b,0);};
+ const status=r=>mode==='preview'?(r.total===null?'Incomplete':r.import_status):r.status;
+ const ready=r=>mode==='saved'&&r.total!==null&&r.status!=='Published';
+ const visible=()=>rows.filter(r=>(!$('pr-group').value||r.group===$('pr-group').value)&&(!$('pr-status').value||status(r)===$('pr-status').value)&&[r.name,r.neptun,r.team_name].join(' ').toLowerCase().includes($('pr-search').value.toLowerCase()));
+ const say=(s,bad=false)=>{$('pr-message').textContent=s;$('pr-message').style.color=bad?'#b00020':'';};
+ function controls(){for(const id of ['pr-preview','pr-load','pr-file'])$(id).disabled=busy;$('pr-import').disabled=busy||mode!=='preview'||!digest;$('pr-publish').disabled=busy||mode!=='saved'||selected.size===0;$('pr-select').disabled=busy||mode!=='saved';}
+ function render(){const body=$('pr-body');body.replaceChildren();for(const r of visible()){
+  const tr=E('tr'),cell=v=>{const td=E('td',v);tr.append(td);return td;};const cb=E('input');cb.type='checkbox';cb.disabled=!ready(r)||busy;cb.checked=selected.has(r.neptun);cb.onchange=()=>{if(cb.checked)selected.add(r.neptun);else selected.delete(r.neptun);render();};cell().append(cb);
+  cell(r.group);cell(r.name+' ('+r.neptun+')');cell(r.team_name);cell(display(subtotal(r,'nb')));cell(display(subtotal(r,'pdf')));cell(display(subtotal(r,'ppt')));cell(display(r.defence_score));cell(display(r.total));cell(display(r.published_total));cell(status(r));
+  const td=cell(),d=E('details');d.append(E('summary','Scores and feedback'));
+  for(const [k,v] of Object.entries({...r.team_scores,...r.defence_scores}))d.append(E('div',k+': '+display(v)));
+  for(const [k,v] of Object.entries(r.team_notes||{})){if(v){const p=E('p',k.toUpperCase()+': '+v);p.style.whiteSpace='pre-wrap';d.append(p);}}
+  if(r.defence_note)d.append(E('p','Defence: '+r.defence_note));td.append(d);
+  if(ready(r)){const b=E('button','Approve / publish');b.type='button';b.disabled=busy;b.onclick=()=>publish([r.neptun]);td.append(b);}body.append(tr);
+ }
+ $('pr-stats').textContent=`${mode==='preview'?'Preview':'Saved'}: ${rows.length} students · ${rows.filter(r=>r.total!==null).length} complete · ${rows.filter(r=>r.published_total!==null).length} already published · ${visible().length} visible · ${selected.size} selected`;
+ controls();}
+ async function request(d){const currentKey=key();if(!currentKey)throw Error('Enter the teacher API key first.');const response=await fetch(api+'?code='+encodeURIComponent(currentKey),{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify(d)});const result=await response.json();if(key()!==currentKey)throw Error('Teacher session ended. Reload after signing in.');if(!response.ok||!result.success)throw Error(result.error||'Request failed.');return result;}
+ async function run(fn){if(busy)return;busy=true;const e=epoch;render();try{await fn(e);}catch(err){if(e===epoch)say(err.message,true);}finally{busy=false;render();}}
+ function saved(d){rows=d.rows;revision=d.revision;digest=null;fileData=null;mode='saved';selected.clear();$('pr-status').value='';}
+ function reset(){epoch++;rows=[];revision=null;digest=null;fileData=null;mode='saved';selected.clear();$('pr-file').value='';$('pr-status').value='';say('');render();}
+ $('pr-file').onchange=()=>{digest=null;fileData=null;if(mode==='preview'){rows=[];mode='saved';}selected.clear();render();say('File changed. Preview again.');};
+ $('pr-preview').onclick=()=>run(async e=>{const f=$('pr-file').files[0];if(!f)throw Error('Select the JSON file.');if(f.size>1500000)throw Error('File too large.');digest=null;const data=JSON.parse(await f.text());const d=await request({action:'preview',evaluation:data});if(e!==epoch)return;fileData=data;digest=d.digest;revision=d.revision;rows=d.rows;mode='preview';selected.clear();$('pr-status').value='';say(`Validated ${d.team_count} teams against the live registration. No data written. ${(d.warnings||[]).join(' ')}`);});
+ $('pr-load').onclick=()=>run(async e=>{const d=await request({action:'list'});if(e!==epoch)return;saved(d);say('Saved results loaded.');});
+ $('pr-import').onclick=()=>{if(mode!=='preview'||!digest||!confirm(`Import ${rows.length} student records as drafts? Published grades will not change.`))return;run(async e=>{const d=await request({action:'import',evaluation:fileData,digest,expected_revision:revision});if(e!==epoch)return;saved(d);say(`${d.changed} draft(s) saved. No grades published.`);});};
+ function publish(ids){if(!ids.length||!confirm(`Publish grades for ${ids.length} student(s)? These results become visible on My Progress and count toward the semester grade. Previously published grades for selected students will be replaced by the current draft.`))return;run(async e=>{const d=await request({action:'publish',neptuns:ids,expected_revision:revision,confirm:true});if(e!==epoch)return;saved(d);say(`${d.changed} result(s) published.`);});}
+ $('pr-publish').onclick=()=>publish([...selected]);$('pr-select').onclick=()=>{selected=new Set(visible().filter(ready).map(r=>r.neptun));render();};$('pr-clear').onclick=()=>{selected.clear();render();};
+ for(const id of ['pr-group','pr-status','pr-search'])$(id).addEventListener('input',()=>{selected.clear();render();});
+ $('logoutButton')?.addEventListener('click',reset);window.addEventListener('pagehide',reset);setInterval(()=>{if(!key()&&(rows.length||fileData))reset();},1000);render();
 })();
 </script>
 ```

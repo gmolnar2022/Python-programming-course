@@ -586,6 +586,12 @@ function elapsedTime(seconds){
 }
 function details(r){
  const d=r?.details;if(!d)return '';
+ if(d.grading_source==='project'){
+  const rubrics={nb_data:'Data loading and management',nb_functions:'Business functions',nb_algorithms:'Algorithms and error handling',nb_tests:'Tests and Run All',pdf_model:'Data model and approach',pdf_testing:'Testing, results and limitations',pdf_instructions:'Running instructions and contributions',ppt_problem:'Problem and solution',ppt_results:'Results and examples',ppt_structure:'Structure and readability',def_own:'Own contribution and understanding',def_trace:'Algorithm and testing explanation',def_modify:'Independent modification'};
+  const maxima={nb_data:2,nb_functions:4,nb_algorithms:2,nb_tests:2,pdf_model:2,pdf_testing:2,pdf_instructions:1,ppt_problem:2,ppt_results:2,ppt_structure:1,def_own:4,def_trace:3,def_modify:3};
+  const parts=[['nb','Jupyter Notebook',10],['pdf','PDF Documentation',5],['ppt','Presentation',5],['def','Individual Defence',10]].map(([prefix,label,max])=>{const entries=Object.entries(prefix==='def'?d.defence_scores:d.team_scores).filter(([k])=>k.startsWith(prefix+'_'));const total=entries.reduce((s,[,v])=>s+v,0);return `<section><strong>${escape(label)}: ${number(total)} / ${max}</strong>${entries.map(([k,v])=>`<div>${escape(rubrics[k]||k)}: ${number(v)} / ${maxima[k]}</div>`).join('')}${d.team_notes?.[prefix]?`<p style="white-space:pre-wrap" class="sd-feedback">${escape(d.team_notes[prefix])}</p>`:''}</section>`;}).join('');
+  return `<details class="sd-details"><summary>View approved project breakdown and feedback</summary><p>Team: ${escape(d.team_name)} · Shared score: ${number(d.team_score)} / 20 · Defence: ${number(d.defence_score)} / 10</p><p class="sd-muted">Approved scores; shared feedback was prepared with AI assistance.</p>${parts}</details>`;
+ }
  if(d.grading_source==='teacher'){
   const tasks=(d.solutions||[]).map(t=>`<section><strong>${escape(t.title||t.task_id)}</strong><p>Submitted code</p><pre><code>${escape(t.code||'No code submitted.')}</code></pre><p>Approved score: ${escape(t.teacher_score)} / ${escape(t.teacher_max_score)}</p>${t.teacher_feedback?`<p class="sd-feedback">${escape(t.teacher_feedback)}</p>`:''}</section>`).join('');
   return `<details class="sd-details"><summary>View submission and instructor feedback</summary><p>Theory: ${escape(d.theory_score)} / 15</p>${tasks}</details>`;
