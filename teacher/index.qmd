@@ -2196,6 +2196,7 @@ window.addEventListener('pagehide',()=>{generation++;rows=[];render();});
 
 
 <!-- semester-closing-preview-v2 -->
+<!-- semester-closing-preview-external-v3 -->
 <!-- semester-closing-preview-hotfix -->
 ## Student Dashboard Preview
 
@@ -2207,7 +2208,7 @@ window.addEventListener('pagehide',()=>{generation++;rows=[];render();});
 <section id="sc-preview">
 <p>Read-only view of the student's published dashboard. Decisions and score changes can only be made through the authorized student or teacher controls outside this preview.</p>
 <div class="preview-tools"><label>Group<select id="scp-group"><option>G01</option><option>G02</option></select></label><button type="button" class="sd-button" id="scp-load">Load students</button><label>Student<select id="scp-student" disabled></select></label><button type="button" class="sd-button" id="scp-prev" disabled>Previous</button><button type="button" class="sd-button" id="scp-next" disabled>Next</button><button type="button" class="sd-button" id="scp-refresh" disabled>Refresh</button><span id="scp-position"></span></div>
-<div id="scp-message" role="status" aria-live="polite"></div>
+<div id="scp-message" role="status" aria-live="polite">Preview script not initialized yet.</div>
 <div id="student-progress"><div id="sd-message" role="status"></div>
 <section id="sd-results" hidden>
 <p id="sd-access-time" role="status" aria-live="off"></p>
@@ -2229,61 +2230,5 @@ window.addEventListener('pagehide',()=>{generation++;rows=[];render();});
 <p class="sd-muted">Weights: best 3 warmups 15% · Quiz 1 10% · Quiz 2 10% · End-term test 35% · Project 30%. Only instructor-finalized results are shown. A missing result means “not available”, not a completed zero-point assessment.</p>
 </section>
 </div></section>
+<script src="semester-preview.js?v=3" defer></script>
 ```
-
-<script>
-(()=>{
-function initPreview(){
-const el=id=>document.getElementById(id),escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),number=x=>Number(x).toLocaleString('en-GB',{maximumFractionDigits:2});
-const base='https://itarch-backend-fpdsf6brfpanf5d8.northeurope-01.azurewebsites.net/api',key=()=>sessionStorage.getItem('teacher_function_key')||'';
-let closingView=null,closingBusy=true,roster=[],generation=0,loadedGroup='',loadedKey='';
-function elapsedTime(seconds){
- if(typeof seconds!=='number'||!Number.isFinite(seconds)||seconds<0)return 'Not recorded';
- const n=Math.floor(seconds);return `${Math.floor(n/60)} min ${n%60} sec`;
-}
-function details(r){
- const d=r?.details;if(!d)return '';
- if(d.grading_source==='project'){
-  const rubrics={nb_data:'Data loading and management',nb_functions:'Business functions',nb_algorithms:'Algorithms and error handling',nb_tests:'Tests and Run All',pdf_model:'Data model and approach',pdf_testing:'Testing, results and limitations',pdf_instructions:'Running instructions and contributions',ppt_problem:'Problem and solution',ppt_results:'Results and examples',ppt_structure:'Structure and readability',def_own:'Own contribution and understanding',def_trace:'Algorithm and testing explanation',def_modify:'Independent modification'};
-  const maxima={nb_data:2,nb_functions:4,nb_algorithms:2,nb_tests:2,pdf_model:2,pdf_testing:2,pdf_instructions:1,ppt_problem:2,ppt_results:2,ppt_structure:1,def_own:4,def_trace:3,def_modify:3};
-  const parts=[['nb','Jupyter Notebook',10],['pdf','PDF Documentation',5],['ppt','Presentation',5],['def','Individual Defence',10]].map(([prefix,label,max])=>{const entries=Object.entries(prefix==='def'?d.defence_scores:d.team_scores).filter(([k])=>k.startsWith(prefix+'_'));const total=entries.reduce((s,[,v])=>s+v,0);return `<section><strong>${escape(label)}: ${number(total)} / ${max}</strong>${entries.map(([k,v])=>`<div>${escape(rubrics[k]||k)}: ${number(v)} / ${maxima[k]}</div>`).join('')}${d.team_notes?.[prefix]?`<p style="white-space:pre-wrap" class="sd-feedback">${escape(d.team_notes[prefix])}</p>`:''}</section>`;}).join('');
-  return `<details class="sd-details"><summary>View approved project breakdown and feedback</summary><p>Team: ${escape(d.team_name)} · Shared score: ${number(d.team_score)} / 20 · Defence: ${number(d.defence_score)} / 10</p><p class="sd-muted">Approved scores; shared feedback was prepared with AI assistance.</p>${parts}</details>`;
- }
- if(d.grading_source==='teacher'){
-  const tasks=(d.solutions||[]).map(t=>`<section><strong>${escape(t.title||t.task_id)}</strong><p>Submitted code</p><pre><code>${escape(t.code||'No code submitted.')}</code></pre><p>Approved score: ${escape(t.teacher_score)} / ${escape(t.teacher_max_score)}</p>${t.teacher_feedback?`<p class="sd-feedback">${escape(t.teacher_feedback)}</p>`:''}</section>`).join('');
-  return `<details class="sd-details"><summary>View submission and instructor feedback</summary><p>Theory: ${escape(d.theory_score)} / 15</p>${tasks}</details>`;
- }
- const tasks=(d.solutions||[]).map(t=>`<section><strong>${escape(t.title||t.task_id)}</strong>${t.text?`<p class="sd-task">${escape(t.text)}</p>`:''}${t.expected_output?`<p class="sd-task"><strong>Expected output:</strong> ${escape(t.expected_output)}</p>`:''}<p>Submitted code</p><pre><code>${escape(t.code||'No code submitted.')}</code></pre>${t.ai_score!==null&&t.ai_score!==undefined?`<p class="sd-muted">AI preliminary score: ${escape(t.ai_score)}${t.ai_max_score!==null&&t.ai_max_score!==undefined?' / '+escape(t.ai_max_score):''}</p>`:''}${t.ai_feedback?`<p class="sd-feedback">${escape(t.ai_feedback)}</p>`:''}</section>`).join('');
- return `<details class="sd-details"><summary>View submission and feedback</summary><p class="sd-ai-note">AI feedback is a preliminary assessment. The finalized score and instructor comment above are authoritative.</p>${tasks}${d.ai_feedback&&!(d.solutions||[]).some(t=>t.ai_feedback)?`<p><strong>AI overall feedback</strong></p><p class="sd-feedback">${escape(d.ai_feedback)}</p>`:!(d.solutions||[]).some(t=>t.ai_feedback)?'<p class="sd-muted">No AI feedback available.</p>':''}</details>`;
-}
-const closingLabels={warmup:'Warmup (best 3)',quiz1:'Quiz 1',quiz2:'Quiz 2',final:'Final Test',project:'Project'};
-function closingClear(){closingView=null;closingBusy=false;el('sd-closing').hidden=true;el('sd-closing-content').innerHTML='';el('sd-closing-message').textContent='';el('sd-closing-accept').hidden=true;el('sd-closing-makeup').hidden=true;el('sd-closing-refresh').disabled=false;}
-function closingButtons(){const c=closingView;el('sd-closing-accept').hidden=!c||c.inactive||c.status==='Final'||c.missing.length>0||c.stale.length>0;el('sd-closing-makeup').hidden=!c||c.inactive||c.status==='Final';for(const id of ['sd-closing-accept','sd-closing-makeup','sd-closing-refresh'])el(id).disabled=closingBusy;}
-function renderClosing(c){closingView=c||null;const panel=el('sd-closing');if(!c){panel.hidden=true;return;}panel.hidden=false;if(c.inactive){el('sd-closing-content').textContent='No published assessment results are available.';closingButtons();return;}const fmt=x=>x==null?'—':number(x);const todo=c.todo||c.missing.filter(k=>k!=='project');const missing=todo.length?`<div class="sc-s-todo">TODO: ${escape(todo.map(k=>closingLabels[k]).join(', '))}. These results are not available yet. Please check the make-up arrangements or contact your instructor.</div>`:'';const projectNote=c.projectNotSubmitted?'<p class="sc-s-muted"><strong>Project: 0/30.</strong> No submission recorded. The project cannot be made up or improved.</p>':c.projectPending?'<p class="sc-s-muted"><strong>Project:</strong> Assessment or submission verification pending. The project cannot be made up.</p>':'';const stale=c.stale.length?`<div class="sc-s-todo">Instructor review pending: ${escape(c.stale.map(k=>closingLabels[k]).join(', '))}. An underlying result has changed. Acceptance will be available after review.</div>`:'';const choice=c.choice==='accept'?'You have accepted this result.':c.choice==='makeup'?'You have selected Make up / Improve. Please follow the instructor’s arrangements.':c.choice==='teacher-final'?'Your instructor has finalized this result.':'Please review your scores before selecting an option.';const rows=Object.entries(c.parts).map(([k,p])=>`<tr><td>${escape(closingLabels[k])}</td><td>${fmt(p.original)} / ${p.max}</td><td>${p.override===null?'—':fmt(p.override)+' / '+p.max}</td><td><strong>${fmt(p.effective)} / ${p.max}</strong></td></tr>`).join('');el('sd-closing-content').innerHTML=`${missing}${projectNote}${stale}<div class="sc-s-cards"><div>Semester ${c.total===null?'points earned':'total'}<strong>${fmt(c.total??c.earned)} / 100</strong>${c.total===null?'<span class="sc-s-muted">Incomplete</span>':''}</div><div>Hungarian grade<strong>${fmt(c.grade?.hungarian)}</strong></div><div>International grade<strong>${escape(c.grade?.international||'—')}</strong></div><div>Status<strong class="${c.status==='Final'?'sc-s-good':''}">${escape(c.status)}</strong></div></div><div style="overflow-x:auto"><table class="sc-s-table"><thead><tr><th>Component</th><th>Original</th><th>Adjustment</th><th>Effective</th></tr></thead><tbody>${rows}</tbody></table></div><p class="sc-s-muted">The project is not eligible for make-up or improvement. The effective scores are used to calculate your semester result. The assessment details below show original published marks. A teacher adjustment may change the component total without changing the original task breakdown.</p>${!c.missing.length&&!c.stale.length&&c.feedback?`<div class="sc-s-feedback"><strong>A message about your result</strong><p>${escape(c.feedback)}</p></div>`:''}<p>${escape(choice)}</p>`;closingButtons();}
-function renderProgress(data){
- const s=data.summary; const neptun=data.neptun;
- el('sd-results').classList.toggle('sc-inactive',!!data.closing?.inactive);
- renderClosing(data.closing);
-  el('sd-heading').textContent='Semester progress · '+neptun;
-  el('sd-completed').textContent=s.finalized_count+' / '+s.total_count;
-  el('sd-points').textContent=number(s.earned_semester_points)+' / 100';el('sd-meter').value=s.earned_semester_points;
-  el('sd-warmups').textContent=s.warmup_completed+' / 8';
-  el('sd-calculation').textContent=`Effective warmup contribution: ${number(s.warmup_contribution)} / 15 semester points. ${s.warmup_counted} of the 3 counted places currently have results.`+(s.warmup_observed_average===null?'':` Available counted warmup average: ${number(s.warmup_observed_average)}%.`)+(s.required_results_complete?' All five required components are available. See the status above.':' Results are incomplete. See the information above.');
-  el('sd-body').innerHTML=data.assessments.map(a=>{
-   const r=a.result;return `<tr><td><strong>${escape(a.label)}</strong>${a.counted_in_best_three?'<br><span class="sd-badge sd-best">Best 3</span>':''}</td><td>${r?number(r.score)+' / '+number(r.max_score)+(a.kind==='quiz'?'<br><span class="sd-muted">'+number(r.score/r.max_score*10)+' / 10</span>':''):'—'}</td><td>${r?number(r.percent)+'%':'—'}${r?'<br><span class="sd-muted">Time spent: '+escape(elapsedTime(r.duration_seconds))+'</span>':''}</td><td><span class="sd-badge ${r?'sd-final':''}">${r?'Finalized':a.id==='project'&&data.closing?.projectNotSubmitted?'Not submitted (0/30; not repeatable)':'Not available yet'}</span></td><td>${r?escape(r.teacher_comment||'—')+details(r):'—'}</td><td>${r?.published_at?escape(new Date(r.published_at).toLocaleString()):'—'}</td></tr>`;
-  }).join('');
-  el('sd-results').hidden=false;el('sd-message').textContent=s.finalized_count?'Current published assessment results loaded.':'No finalized results are available yet. Your assessment places are shown below.';
-}
-
-function message(s){const m=el('scp-message');if(m)m.textContent=s;}
-function clearPreview(){closingView=null;const results=el('sd-results');if(results)results.hidden=true;for(const id of ['sd-body','sd-closing-content','sd-heading','sd-message','sd-completed','sd-points','sd-warmups','sd-calculation','sd-access-time','sd-closing-message']){const node=el(id);if(node)node.textContent='';}const meter=el('sd-meter');if(meter)meter.value=0;}
-function controls(){const i=el('scp-student').selectedIndex,ok=roster.length>0&&loadedGroup===el('scp-group').value;el('scp-student').disabled=!ok;el('scp-prev').disabled=!ok||i<=0;el('scp-next').disabled=!ok||i>=roster.length-1;el('scp-refresh').disabled=!ok||i<0;el('scp-position').textContent=ok?`${i+1} / ${roster.length}`:'';}
-function reset(){generation++;roster=[];loadedGroup='';loadedKey='';el('scp-student').replaceChildren();clearPreview();controls();message('');}
-async function request(d,k){if(!k)throw Error('Enter the teacher API key above.');const r=await fetch(base+'/teacherSemesterClosing?code='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify(d)});let result;try{result=await r.json();}catch{throw Error('API returned HTTP '+r.status+' without JSON. Check the teacher key and backend deployment.');}if(key()!==k)throw Error('Teacher session ended.');if(!r.ok||!result.success)throw Error('HTTP '+r.status+': '+(result.error||'Request failed.'));return result;}
-async function show(){const k=key(),i=el('scp-student').selectedIndex,s=roster[i];if(!s||!k||k!==loadedKey||loadedGroup!==el('scp-group').value){reset();return;}const g=++generation;clearPreview();controls();message('Loading '+s.name+'…');try{const d=await request({action:'preview',neptun:s.neptun},k);if(g!==generation)return;if(d.progress?.neptun!==s.neptun)throw Error('Student mismatch.');closingBusy=true;renderProgress(d.progress);el('sd-heading').textContent=s.name+' · '+s.neptun;el('sd-access-time').textContent='Read-only teacher preview';message('');}catch(e){if(g===generation){clearPreview();message(e.message);}}}
-async function load(){let g;try{reset();const k=key();g=++generation;const group=el('scp-group').value;message('Loading roster…');const d=await request({action:'roster',group},k);if(g!==generation)return;if(!Array.isArray(d.students))throw Error('Invalid roster response from the API.');roster=d.students;loadedGroup=group;loadedKey=k;el('scp-student').replaceChildren(...roster.map(s=>{const o=document.createElement('option');o.value=s.neptun;o.textContent=s.name+' · '+s.neptun;return o;}));controls();if(roster.length)await show();else message('No students in this group.');}catch(e){if(g===undefined||g===generation)message('Preview: '+e.message);console.error('Student Dashboard Preview:',e.message);}}
-const required=['scp-group','scp-load','scp-student','scp-prev','scp-next','scp-refresh','scp-position','scp-message','sd-results','sd-body','sd-closing','sd-closing-content','sd-heading','sd-message','sd-completed','sd-points','sd-warmups','sd-calculation','sd-access-time','sd-closing-message','sd-meter','sd-closing-accept','sd-closing-makeup','sd-closing-refresh'];const absent=required.filter(id=>!el(id));if(absent.length){message('Preview HTML is incomplete: '+absent.join(', '));return;}if(el('scp-load').dataset.previewReady)return;el('scp-load').dataset.previewReady='1';el('scp-load').addEventListener('click',load);el('scp-group').addEventListener('change',reset);el('scp-student').addEventListener('change',show);el('scp-prev').addEventListener('click',()=>{el('scp-student').selectedIndex--;show();});el('scp-next').addEventListener('click',()=>{el('scp-student').selectedIndex++;show();});el('scp-refresh').addEventListener('click',show);el('logoutButton')?.addEventListener('click',reset);window.addEventListener('pagehide',reset);setInterval(()=>{if(loadedKey&&key()!==loadedKey)reset();},1000);controls();message('Ready — select a group and click Load students.');
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initPreview,{once:true});else initPreview();
-})();
-</script>
