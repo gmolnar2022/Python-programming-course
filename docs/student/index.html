@@ -527,6 +527,12 @@ ul.task-list li input[type="checkbox"] {
 <section id="sd-results" hidden="">
 <p id="sd-access-time" role="status" aria-live="off"></p>
 <h2 id="sd-heading" class="anchored"></h2>
+<!-- semester-closing-student-v1 -->
+<style>
+#sd-closing{border:1px solid #d5dce5;border-radius:10px;padding:16px;margin:12px 0;background:#f7f9fc}#sd-closing .sc-s-todo{background:#fff3dd;border-left:4px solid #c37e23;color:#7a400c;padding:12px;margin:8px 0;font-weight:600}#sd-closing .sc-s-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}#sd-closing .sc-s-cards div{background:#fff;border:1px solid #dce3eb;border-radius:8px;padding:12px}#sd-closing .sc-s-cards strong{display:block;font-size:1.55rem;margin:5px 0}#sd-closing .sc-s-table{width:100%;border-collapse:collapse;font-size:.92rem}#sd-closing .sc-s-table th,#sd-closing .sc-s-table td{padding:7px;border-bottom:1px solid #dce3eb;text-align:left}#sd-closing .sc-s-buttons{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}#sd-closing .sc-s-good{color:#17643e}#sd-closing .sc-s-muted{color:#596779;font-size:.86rem}#sd-closing .sc-s-feedback{border-top:1px solid #dce3eb;padding-top:12px;margin-top:12px;line-height:1.55}
+</style>
+<section id="sd-closing" hidden=""><h3 class="anchored">Semester result</h3><div id="sd-closing-content"></div><div class="sc-s-buttons"><button type="button" class="sd-button" id="sd-closing-accept" hidden="">Accept</button><button type="button" class="sd-button" id="sd-closing-makeup" hidden="">Make up / Improve</button><button type="button" class="sd-button" id="sd-closing-refresh">Refresh results</button></div><p id="sd-closing-message" role="status" aria-live="polite"></p></section>
+
 <div class="sd-cards">
 <div class="sd-card">Finalized assessments<strong id="sd-completed"></strong><span class="sd-muted">12 places across the semester</span></div>
 <div class="sd-card">Semester points earned so far<strong id="sd-points"></strong><span class="sd-muted">Provisional until the required results are available</span><progress class="sd-meter" id="sd-meter" max="100" value="0"></progress></div>
@@ -548,56 +554,24 @@ ul.task-list li input[type="checkbox"] {
 <tbody id="sd-body">
 </tbody>
 </table>
-</div>
-<p class="sd-muted">Weights: best 3 warmups 15% · Quiz 1 10% · Quiz 2 10% · End-term test 35% · Project 30%. Only instructor-finalized results are shown. A missing result means “not available”, not a completed zero-point assessment.</p>
-</section>
-</div>
-<script>
-(()=>{
-const API_BASE="https://itarch-backend-fpdsf6brfpanf5d8.northeurope-01.azurewebsites.net/api";
-const el=id=>document.getElementById(id),escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const number=x=>Number(x).toLocaleString('en-GB',{maximumFractionDigits:2});let generation=0,viewToken=null,viewDeadline=0,wallDeadline=0,accessTimer=null,lastCheck=0,checking=false;
-function clearAccess(message=''){
- generation++;viewToken=null;viewDeadline=0;wallDeadline=0;clearInterval(accessTimer);accessTimer=null;
- el('sd-password').value='';el('sd-results').hidden=true;el('sd-body').innerHTML='';el('sd-heading').textContent='';
- for(const id of ['sd-completed','sd-points','sd-warmups','sd-calculation','sd-access-time'])el(id).textContent='';
- el('sd-meter').value=0;el('sd-message').textContent=message;el('sd-open').disabled=false;
-}
-async function accessTick(){
- if(!viewToken)return;
- const left=Math.ceil(Math.min(viewDeadline-performance.now(),wallDeadline-Date.now())/1000);
- if(left<=0){clearAccess('Viewing time expired. Enter your password to view your progress again.');return;}
- el('sd-access-time').textContent=`Viewing time remaining: ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
- if(checking||Date.now()-lastCheck<30000)return;
- const token=viewToken,version=generation;checking=true;lastCheck=Date.now();
- try{const r=await fetch(API_BASE+'/studentProgressSession',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),cache:'no-store'});
- if(version===generation&&(!r.ok))clearAccess('Access ended. Enter your password again.');
- }catch(e){if(version===generation)clearAccess('Access could not be verified. Please try again.');}
- finally{checking=false;}
-}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)accessTick()});
-window.addEventListener('pageshow',()=>{if(viewToken)accessTick()});
-window.addEventListener('pagehide',()=>clearAccess());
-el('sd-neptun').value=sessionStorage.getItem('student_dashboard_neptun')||'';
-el('sd-neptun').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)});
-function elapsedTime(seconds){
- if(typeof seconds!=='number'||!Number.isFinite(seconds)||seconds<0)return 'Not recorded';
- const n=Math.floor(seconds);return `${Math.floor(n/60)} min ${n%60} sec`;
-}
-function details(r){
- const d=r?.details;if(!d)return '';
- if(d.grading_source==='project'){
-  const rubrics={nb_data:'Data loading and management',nb_functions:'Business functions',nb_algorithms:'Algorithms and error handling',nb_tests:'Tests and Run All',pdf_model:'Data model and approach',pdf_testing:'Testing, results and limitations',pdf_instructions:'Running instructions and contributions',ppt_problem:'Problem and solution',ppt_results:'Results and examples',ppt_structure:'Structure and readability',def_own:'Own contribution and understanding',def_trace:'Algorithm and testing explanation',def_modify:'Independent modification'};
-  const maxima={nb_data:2,nb_functions:4,nb_algorithms:2,nb_tests:2,pdf_model:2,pdf_testing:2,pdf_instructions:1,ppt_problem:2,ppt_results:2,ppt_structure:1,def_own:4,def_trace:3,def_modify:3};
-  const parts=[['nb','Jupyter Notebook',10],['pdf','PDF Documentation',5],['ppt','Presentation',5],['def','Individual Defence',10]].map(([prefix,label,max])=>{const entries=Object.entries(prefix==='def'?d.defence_scores:d.team_scores).filter(([k])=>k.startsWith(prefix+'_'));const total=entries.reduce((s,[,v])=>s+v,0);return `<section><strong>${escape(label)}: ${number(total)} / ${max}</strong>${entries.map(([k,v])=>`<div>${escape(rubrics[k]||k)}: ${number(v)} / ${maxima[k]}</div>`).join('')}${d.team_notes?.[prefix]?`<p style="white-space:pre-wrap" class="sd-feedback">${escape(d.team_notes[prefix])}</p>`:''}</section>`;}).join('');
-  return `<details class="sd-details"><summary>View approved project breakdown and feedback</summary><p>Team: ${escape(d.team_name)} · Shared score: ${number(d.team_score)} / 20 · Defence: ${number(d.defence_score)} / 10</p><p class="sd-muted">Approved scores; shared feedback was prepared with AI assistance.</p>${parts}</details>`;
- }
- if(d.grading_source==='teacher'){
-  const tasks=(d.solutions||[]).map(t=>`<section><strong>${escape(t.title||t.task_id)}</strong><p>Submitted code</p><pre><code>${escape(t.code||'No code submitted.')}</code></pre><p>Approved score: ${escape(t.teacher_score)} / ${escape(t.teacher_max_score)}</p>${t.teacher_feedback?`<p class="sd-feedback">${escape(t.teacher_feedback)}</p>`:''}</section>`).join('');
-  return `<details class="sd-details"><summary>View submission and instructor feedback</summary><p>Theory: ${escape(d.theory_score)} / 15</p>${tasks}</details>`;
- }
- const tasks=(d.solutions||[]).map(t=>`<section><strong>${escape(t.title||t.task_id)}</strong>${t.text?`<p class="sd-task">${escape(t.text)}</p>`:''}${t.expected_output?`<p class="sd-task"><strong>Expected output:</strong> ${escape(t.expected_output)}</p>`:''}<p>Submitted code</p><pre><code>${escape(t.code||'No code submitted.')}</code></pre>${t.ai_score!==null&&t.ai_score!==undefined?`<p class="sd-muted">AI preliminary score: ${escape(t.ai_score)}${t.ai_max_score!==null&&t.ai_max_score!==undefined?' / '+escape(t.ai_max_score):''}</p>`:''}${t.ai_feedback?`<p class="sd-feedback">${escape(t.ai_feedback)}</p>`:''}</section>`).join('');
- return `<details class="sd-details"><summary>View submission and feedback</summary><p class="sd-ai-note">AI feedback is a preliminary assessment. The finalized score and instructor comment above are authoritative.</p>${tasks}${d.ai_feedback&&!(d.solutions||[]).some(t=>t.ai_feedback)?`<p><strong>AI overall feedback</strong></p><p class="sd-feedback">${escape(d.ai_feedback)}</p>`:!(d.solutions||[]).some(t=>t.ai_feedback)?'<p class="sd-muted">No AI feedback available.</p>':''}</details>`;
+</div><p class="sc-s-muted">The effective scores are used to calculate your semester result. The assessment details below show original published marks. A teacher adjustment may change the component total without changing the original task breakdown.</p>${!c.missing.length&amp;&amp;!c.stale.length&amp;&amp;c.feedback?`<div class="sc-s-feedback"><strong>A message about your result</strong><p>${escape(c.feedback)}</p></div>`:''}<p>${escape(choice)}</p>`;closingButtons();}
+async function closingRequest(action){if(closingBusy||!viewToken||!closingView)return;const c=closingView;const current=generation,token=viewToken;if(action==='accept'&amp;&amp;!confirm(`Accept ${number(c.total)}/100 (Hungarian grade ${c.grade?.hungarian}, International grade ${c.grade?.international}) as your final semester result? Contact your instructor if you need to reopen it.`))return;if(action==='makeup'&amp;&amp;!confirm('Select Make up / Improve? This records your intention only; it does not book an exam. Follow the instructor’s arrangements.'))return;closingBusy=true;closingButtons();el('sd-closing-message').textContent='Refreshing results…';try{if(action!=='get'){const r=await fetch(API_BASE+'/studentSemesterClosing',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({token,action,expected_revision:c.revision,fingerprint:c.fingerprint,confirm:true})});const d=await r.json();if(current!==generation)return;if(r.status===401){clearAccess(d.error||'Access expired.');return;}if(!r.ok||!d.success)throw Error(d.error||'Could not save your decision.');renderClosing(d.closing);el('sd-closing-message').textContent='Decision saved.';}
+ const r=await fetch(API_BASE+'/studentProgress',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({token})});const data=await r.json();if(current!==generation)return;if(r.status===401){clearAccess(data.error||'Access expired.');return;}if(!r.ok||!data.success)throw Error(data.error||'Could not refresh results.');renderProgress(data);el('sd-closing-message').textContent=action==='get'?'Current results loaded.':'Decision saved and current results loaded.';
+ }catch(e){if(current===generation)el('sd-closing-message').textContent=e.message+' Use Refresh results before trying again.';}finally{if(current===generation){closingBusy=false;closingButtons();}}}
+el('sd-closing-accept').addEventListener('click',()=&gt;closingRequest('accept'));el('sd-closing-makeup').addEventListener('click',()=&gt;closingRequest('makeup'));el('sd-closing-refresh').addEventListener('click',()=&gt;closingRequest('get'));
+
+function renderProgress(data){
+ const s=data.summary; const neptun=data.neptun;
+ renderClosing(data.closing);
+  el('sd-heading').textContent='Semester progress · '+neptun;
+  el('sd-completed').textContent=s.finalized_count+' / '+s.total_count;
+  el('sd-points').textContent=number(s.earned_semester_points)+' / 100';el('sd-meter').value=s.earned_semester_points;
+  el('sd-warmups').textContent=s.warmup_completed+' / 8';
+  el('sd-calculation').textContent=`Effective warmup contribution: ${number(s.warmup_contribution)} / 15 semester points. ${s.warmup_counted} of the 3 counted places currently have results.`+(s.warmup_observed_average===null?'':` Available counted warmup average: ${number(s.warmup_observed_average)}%.`)+(s.required_results_complete?' All five required components are available. See the status above.':' Results are incomplete. See the TODO above.');
+  el('sd-body').innerHTML=data.assessments.map(a=&gt;{
+   const r=a.result;return `<strong>${escape(a.label)}</strong>${a.counted_in_best_three?'<br><span class="sd-badge sd-best">Best 3</span>':''}${r?number(r.score)+' / '+number(r.max_score)+(a.kind==='quiz'?'<br><span class="sd-muted">'+number(r.score/r.max_score*10)+' / 10</span>':''):'—'}${r?number(r.percent)+'%':'—'}${r?'<br><span class="sd-muted">Time spent: '+escape(elapsedTime(r.duration_seconds))+'</span>':''}<span class="sd-badge ${r?'sd-final':''}">${r?'Finalized':'Not available yet'}</span>${r?escape(r.teacher_comment||'—')+details(r):'—'}${r?.published_at?escape(new Date(r.published_at).toLocaleString()):'—'}`;
+  }).join('');
+  el('sd-results').hidden=false;el('sd-message').textContent=s.finalized_count?'Current published assessment results loaded.':'No finalized results are available yet. Your assessment places are shown below.';
 }
 async function load(){
  const password=el('sd-password').value;clearAccess();
@@ -611,30 +585,21 @@ async function load(){
   const data=await response.json();if(current!==generation)return;
   if(!response.ok||!data.success)throw Error(data.error||'Progress could not be loaded.');
   const remaining=Date.parse(data.access?.expires_at)-Date.parse(data.access?.server_time);
-  if(!data.access?.token||!Number.isFinite(remaining)||remaining<=0)throw Error('Viewing time expired. Try again.');
+  if(!data.access?.token||!Number.isFinite(remaining)||remaining&lt;=0)throw Error('Viewing time expired. Try again.');
   viewToken=data.access.token;viewDeadline=performance.now()+Math.min(remaining,300000);wallDeadline=Date.now()+Math.min(remaining,300000);lastCheck=Date.now();
   accessTimer=setInterval(accessTick,1000);accessTick();
-  sessionStorage.setItem('student_dashboard_neptun',neptun);const s=data.summary;
-  el('sd-heading').textContent='Semester progress · '+neptun;
-  el('sd-completed').textContent=s.finalized_count+' / '+s.total_count;
-  el('sd-points').textContent=number(s.earned_semester_points)+' / 100';el('sd-meter').value=s.earned_semester_points;
-  el('sd-warmups').textContent=s.warmup_completed+' / 8';
-  el('sd-calculation').textContent=`Warmup contribution: ${number(s.warmup_contribution)} / 15 semester points. ${s.warmup_counted} of the 3 counted places currently have results.`+(s.warmup_observed_average===null?'':` Available counted warmup average: ${number(s.warmup_observed_average)}%.`)+(s.is_final?' All required result components are available.':' This is progress so far, not a final semester grade. Missing warmup places contribute no points yet.');
-  el('sd-body').innerHTML=data.assessments.map(a=>{
-   const r=a.result;return `<tr><td><strong>${escape(a.label)}</strong>${a.counted_in_best_three?'<br><span class="sd-badge sd-best">Best 3</span>':''}</td><td>${r?number(r.score)+' / '+number(r.max_score)+(a.kind==='quiz'?'<br><span class="sd-muted">'+number(r.score/r.max_score*10)+' / 10</span>':''):'—'}</td><td>${r?number(r.percent)+'%':'—'}${r?'<br><span class="sd-muted">Time spent: '+escape(elapsedTime(r.duration_seconds))+'</span>':''}</td><td><span class="sd-badge ${r?'sd-final':''}">${r?'Finalized':'Not available yet'}</span></td><td>${r?escape(r.teacher_comment||'—')+details(r):'—'}</td><td>${r?.published_at?escape(new Date(r.published_at).toLocaleString()):'—'}</td></tr>`;
-  }).join('');
-  el('sd-results').hidden=false;el('sd-message').textContent=s.finalized_count?'Current finalized results loaded.':'No finalized results are available yet. Your assessment places are shown below.';
+  sessionStorage.setItem('student_dashboard_neptun',neptun);renderProgress(data);
  }catch(e){if(current===generation)clearAccess(e.message)}
  finally{if(current===generation)el('sd-open').disabled=false}
 }
-el('sd-open').addEventListener('click',load);el('sd-neptun').addEventListener('keydown',e=>{if(e.key==='Enter')load()});el('sd-password').addEventListener('keydown',e=>{if(e.key==='Enter')load()});
-el('sd-clear').addEventListener('click',()=>{clearAccess();sessionStorage.removeItem('student_dashboard_neptun');el('sd-neptun').value='';});
+el('sd-open').addEventListener('click',load);el('sd-neptun').addEventListener('keydown',e=&gt;{if(e.key==='Enter')load()});el('sd-password').addEventListener('keydown',e=&gt;{if(e.key==='Enter')load()});
+el('sd-clear').addEventListener('click',()=&gt;{clearAccess();sessionStorage.removeItem('student_dashboard_neptun');el('sd-neptun').value='';});
 })();
-</script>
 
 
 
-</main> <!-- /main -->
+
+</section></div></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
