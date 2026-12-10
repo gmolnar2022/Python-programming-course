@@ -555,53 +555,15 @@ ul.task-list li input[type="checkbox"] {
 <tbody id="sd-body">
 </tbody>
 </table>
-</div><p class="sc-s-muted">The project is not eligible for make-up or improvement. The effective scores are used to calculate your semester result. The assessment details below show original published marks. A teacher adjustment may change the component total without changing the original task breakdown.</p>${!c.missing.length&amp;&amp;!c.stale.length&amp;&amp;c.feedback?`<div class="sc-s-feedback"><strong>A message about your result</strong><p>${escape(c.feedback)}</p></div>`:''}<p>${escape(choice)}</p>`;closingButtons();}
-async function closingRequest(action){if(closingBusy||!viewToken||!closingView||(closingView.inactive&amp;&amp;action!=='get'))return;const c=closingView;const current=generation,token=viewToken;if(action==='accept'&amp;&amp;!confirm(`Accept ${number(c.total)}/100 (Hungarian grade ${c.grade?.hungarian}, International grade ${c.grade?.international}) as your final semester result? Contact your instructor if you need to reopen it.`))return;if(action==='makeup'&amp;&amp;!confirm('Select Make up / Improve? This records your intention only; it does not book an exam. The project cannot be made up or improved. Follow the instructor’s arrangements.'))return;closingBusy=true;closingButtons();el('sd-closing-message').textContent='Refreshing results…';try{if(action!=='get'){const r=await fetch(API_BASE+'/studentSemesterClosing',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({token,action,expected_revision:c.revision,fingerprint:c.fingerprint,confirm:true})});const d=await r.json();if(current!==generation)return;if(r.status===401){clearAccess(d.error||'Access expired.');return;}if(!r.ok||!d.success)throw Error(d.error||'Could not save your decision.');renderClosing(d.closing);el('sd-closing-message').textContent='Decision saved.';}
- const r=await fetch(API_BASE+'/studentProgress',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({token})});const data=await r.json();if(current!==generation)return;if(r.status===401){clearAccess(data.error||'Access expired.');return;}if(!r.ok||!data.success)throw Error(data.error||'Could not refresh results.');renderProgress(data);el('sd-closing-message').textContent=action==='get'?'Current results loaded.':'Decision saved and current results loaded.';
- }catch(e){if(current===generation)el('sd-closing-message').textContent=e.message+' Use Refresh results before trying again.';}finally{if(current===generation){closingBusy=false;closingButtons();}}}
-el('sd-closing-accept').addEventListener('click',()=&gt;closingRequest('accept'));el('sd-closing-makeup').addEventListener('click',()=&gt;closingRequest('makeup'));el('sd-closing-refresh').addEventListener('click',()=&gt;closingRequest('get'));
-
-function renderProgress(data){
- const s=data.summary; const neptun=data.neptun;
- el('sd-results').classList.toggle('sc-inactive',!!data.closing?.inactive);
- renderClosing(data.closing);
-  el('sd-heading').textContent='Semester progress · '+neptun;
-  el('sd-completed').textContent=s.finalized_count+' / '+s.total_count;
-  el('sd-points').textContent=number(s.earned_semester_points)+' / 100';el('sd-meter').value=s.earned_semester_points;
-  el('sd-warmups').textContent=s.warmup_completed+' / 8';
-  el('sd-calculation').textContent=`Effective warmup contribution: ${number(s.warmup_contribution)} / 15 semester points. ${s.warmup_counted} of the 3 counted places currently have results.`+(s.warmup_observed_average===null?'':` Available counted warmup average: ${number(s.warmup_observed_average)}%.`)+(s.required_results_complete?' All five required components are available. See the status above.':' Results are incomplete. See the information above.');
-  el('sd-body').innerHTML=data.assessments.map(a=&gt;{
-   const r=a.result;return `<strong>${escape(a.label)}</strong>${a.counted_in_best_three?'<br><span class="sd-badge sd-best">Best 3</span>':''}${r?number(r.score)+' / '+number(r.max_score)+(a.kind==='quiz'?'<br><span class="sd-muted">'+number(r.score/r.max_score*10)+' / 10</span>':''):'—'}${r?number(r.percent)+'%':'—'}${r?'<br><span class="sd-muted">Time spent: '+escape(elapsedTime(r.duration_seconds))+'</span>':''}<span class="sd-badge ${r?'sd-final':''}">${r?'Finalized':a.id==='project'&amp;&amp;data.closing?.projectNotSubmitted?'Not submitted (0/30; not repeatable)':'Not available yet'}</span>${r?escape(r.teacher_comment||'—')+details(r):'—'}${r?.published_at?escape(new Date(r.published_at).toLocaleString()):'—'}`;
-  }).join('');
-  el('sd-results').hidden=false;el('sd-message').textContent=s.finalized_count?'Current published assessment results loaded.':'No finalized results are available yet. Your assessment places are shown below.';
-}
-async function load(){
- const password=el('sd-password').value;clearAccess();
- const current=++generation,neptun=el('sd-neptun').value.trim().toUpperCase();
- el('sd-results').hidden=true;
- if(!/^[A-Z0-9]{6}$/.test(neptun)){el('sd-message').textContent='Enter a valid 6-character Neptun code.';return}
- if(!password){el('sd-message').textContent='Enter your dashboard password.';return;}
- el('sd-open').disabled=true;el('sd-message').textContent='Loading finalized results…';
- try{
-  const response=await fetch(API_BASE+'/studentProgress',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({neptun,password}),cache:'no-store'});
-  const data=await response.json();if(current!==generation)return;
-  if(!response.ok||!data.success)throw Error(data.error||'Progress could not be loaded.');
-  const remaining=Date.parse(data.access?.expires_at)-Date.parse(data.access?.server_time);
-  if(!data.access?.token||!Number.isFinite(remaining)||remaining&lt;=0)throw Error('Viewing time expired. Try again.');
-  viewToken=data.access.token;viewDeadline=performance.now()+Math.min(remaining,300000);wallDeadline=Date.now()+Math.min(remaining,300000);lastCheck=Date.now();
-  accessTimer=setInterval(accessTick,1000);accessTick();
-  sessionStorage.setItem('student_dashboard_neptun',neptun);renderProgress(data);
- }catch(e){if(current===generation)clearAccess(e.message)}
- finally{if(current===generation)el('sd-open').disabled=false}
-}
-el('sd-open').addEventListener('click',load);el('sd-neptun').addEventListener('keydown',e=&gt;{if(e.key==='Enter')load()});el('sd-password').addEventListener('keydown',e=&gt;{if(e.key==='Enter')load()});
-el('sd-clear').addEventListener('click',()=&gt;{clearAccess();sessionStorage.removeItem('student_dashboard_neptun');el('sd-neptun').value='';});
-})();
+</div>
+<p class="sd-muted">Weights: best 3 warmups 15% · Quiz 1 10% · Quiz 2 10% · End-term test 35% · Project 30%. Only instructor-finalized results are shown. A missing result means “not available”, not a completed zero-point assessment.</p>
+</section>
+</div>
+<script src="semester-student.js?v=1" defer=""></script>
 
 
 
-
-</section></div></main> <!-- /main -->
+</main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
